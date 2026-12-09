@@ -1,6 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
-import { SEND, expect, samples, test } from "./fixtures";
+import { SEND, axeViolations, expect, samples, test } from "./fixtures";
 
 /*
  * Automated accessibility checks. They catch roughly a third of WCAG issues
@@ -9,21 +7,6 @@ import { SEND, expect, samples, test } from "./fixtures";
  */
 
 test.use({ reducedMotion: "reduce" });
-
-/** Violations of the WCAG 2.2 A and AA rules that axe can test, one line each. */
-async function axeViolations(page: Page) {
-  await page.evaluate(() => document.fonts.ready);
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .analyze();
-  return violations.map(
-    (violation) =>
-      `${violation.id}: ${violation.help} (${violation.nodes
-        .slice(0, 3)
-        .map((node) => node.target.join(" "))
-        .join(", ")})`,
-  );
-}
 
 test("home page", async ({ page }) => {
   await page.goto("/");

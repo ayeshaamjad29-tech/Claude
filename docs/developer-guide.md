@@ -40,14 +40,16 @@ without code changes.
 | `src/content/samples/`      | Fictional sample weddings.                                                                                             |
 | `src/rsvp/`                 | Guest lists and replies: schema, samples, server-only reads and writes, attempt limits, Server Actions, and `useRsvp`. |
 | `src/db/`                   | The local SQLite database: connection, migrations, and the seeding of sample weddings and guest lists.                 |
+| `src/builder/`              | The self-service builder: the draft contract, progress checks, draft-to-site conversion, presets and the step screens. |
 | `src/templates/ids.ts`      | Every template id and its palette ids. Content may only name these.                                                    |
 | `src/templates/registry.ts` | The template catalogue: name, description and palettes for the template picker, and the component that renders.        |
 | `src/templates/jharokha/`   | The first template. `theme.css` holds its tokens and palettes; `components/` its sections.                             |
 | `src/app/w/[slug]/page.tsx` | The engine route: load content, set metadata, render the template. Knows nothing about any design.                     |
 | `src/app/page.tsx`          | The ShaadiVerse home. During development it lists the samples and their invitation links.                              |
+| `src/app/build/`            | Builder routes: the start page, `[key]/(editor)/[step]` for each step, and `[key]/preview` for the live preview.       |
 | `src/lib/`                  | Platform helpers: time-zone-aware date formatting, map links, brand fonts.                                             |
 | `scripts/`                  | Placeholder image generator, content reference generator, and the RSVP replies summary.                                |
-| `tests/e2e/`                | Browser tests: accessibility, layout, RSVP and gallery (Playwright with axe).                                          |
+| `tests/e2e/`                | Browser tests: accessibility, layout, RSVP, gallery and builder (Playwright with axe).                                 |
 | `docs/reference/`           | Generated: the content field reference and JSON Schemas. Never edit by hand.                                           |
 
 ## Rules that keep the engine reusable
@@ -78,6 +80,41 @@ without code changes.
    state never shown by colour alone (Windows high contrast mode removes backgrounds),
    `prefers-reduced-motion` respected, and Urdu marked up with `lang="ur" dir="rtl"`.
    `npm run test:e2e` checks much of this automatically.
+
+## The builder
+
+The builder writes the same content the samples are made of, so templates need nothing
+special to support it.
+
+```
+ /build/[key]/couple …   form (client)  ──700 ms after typing──▶  saveSection(key, section, value)
+        │                     │                                        │  validates the section
+        │                     │ postMessage "refresh"                  ▼  sites.draft (JSON)
+        ▼                     ▼
+ /build/[key]/preview   PreviewBridge ─▶ router.refresh() ─▶ previewSite(draft) ─▶ template, mode "preview"
+```
+
+- **Drafts are lenient.** `src/builder/draft.ts` accepts half-finished input (empty
+  names, an event with no date) so every keystroke can be saved. Each section (couple,
+  events, words, rsvp, design) is saved on its own, so two steps never overwrite each
+  other. Dates and times are stored as the couple typed them, in the wedding's time zone.
+- **Stand-ins for the preview.** `draftToSite` in `to-site.ts` turns a draft into a
+  `WeddingSite`, filling gaps with labelled stand-ins ("Venue to be announced") so the
+  preview always renders. With `placeholders: false` it adds none, and a complete draft
+  must then pass `weddingSiteSchema`: that is the publishing check.
+- **What's missing.** `draftIssues` in `progress.ts` lists what each step still needs,
+  each with the id of the field to focus. It has no dependencies, so the browser runs it
+  as the couple types and the server can run the same check before publishing.
+- **Secret links instead of accounts.** A draft is opened by a 128-bit key in the address
+  (`/build/<key>/…`); only its SHA-256 hash is stored. Builder pages are `noindex` and
+  send no referrer to other sites. Accounts arrive with publishing and payment.
+- **Labels come from the schema.** Field labels and help text are read from the content
+  schema's `.meta` on the server (`copy.ts`), so the builder, the field reference and a
+  future AI builder describe each field the same way.
+- **The preview is the real template**, rendered at 390 px in an iframe with
+  `mode="preview"`: the RSVP section shows an explanation instead of a working form.
+  Sections carry `data-section` attributes so the preview scrolls to the part of the
+  site each step edits.
 
 ## Recipes
 
@@ -157,7 +194,8 @@ Each household's personal link is `/w/<slug>?invite=<CODE>`.
 | Hosted database               | Replace `src/db/` and the SQL in the repositories (`src/content/repository.ts`, `src/rsvp/*.ts`); keep their functions and validation.    |
 | Couple's guest dashboard      | `getGuestList` and `currentReplies` in `src/rsvp/`; until then, `npm run rsvp:replies -- <slug>`.                                         |
 | Hosting behind a proxy        | `clientKey` in `src/rsvp/attempts.ts` trusts the last `X-Forwarded-For` entry; make sure the host's proxy sets it.                        |
-| Self-service builder form     | Generate fields from the schema's `title` and `description`, or from `docs/reference/wedding-site.schema.json`; validate with the schema. |
+| Builder: design and photos    | New sections in `src/builder/draft.ts` (`design` exists; `photos` is planned), steps in `steps.ts` and `StepForm.tsx`, and `draftToSite`. |
+| Publishing                    | Run `draftToSite(draft, { placeholders: false })` and `weddingSiteSchema`, then write `sites.published` and a slug.                       |
 | AI builder                    | Give the model the JSON Schema and the registry's template descriptions; validate its output with `weddingSiteSchema`.                    |
 | Paid publishing               | The `status` field: `preview` is shareable but not indexed; `published` is live and indexable.                                            |
 | Custom domains and a true 404 | Request-time routing (Next.js `proxy.ts`) that maps a domain or address to a slug before rendering.                                       |

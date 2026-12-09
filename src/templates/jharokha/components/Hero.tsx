@@ -4,7 +4,14 @@ import type { WeddingSite } from "@/content/schema";
 import { formatLongDate } from "@/lib/datetime";
 import { ArchPhoto } from "./ArchPhoto";
 import { Countdown } from "./Countdown";
+import { nameWidthEm } from "../name-width";
 import { Urdu } from "./Urdu";
+
+/**
+ * Names wider than this stack on phones: on a 320px screen a side-by-side
+ * pair would otherwise drop below about 34px, too small for the couple.
+ */
+const STACK_ABOVE_EM = 3.3;
 
 /**
  * Composed like a shaadi card: invocation, invitation, then the couple. On
@@ -16,18 +23,16 @@ export function Hero({ site }: { site: WeddingSite }) {
   const target = countdownEvent(site);
   const hasUrduNames = Boolean(first.urduName && second.urduName);
 
-  // Names are sized from their length so they never break mid-word. On
-  // phones, a pair too long to share one line is stacked, as on a card.
-  const lengths = [first.firstName, second.firstName].map((name) => [...name].length);
-  const total = lengths[0] + lengths[1];
-  const nameSizing = {
-    "--jh-name-longest": Math.max(...lengths),
-    "--jh-name-total": total,
-  } as CSSProperties;
+  // Names are sized from their measured width so they never break mid-word.
+  // Both sit in equal columns, so the wider one sets the size. On phones, a
+  // pair too wide to share one line is stacked, as on a card.
+  const widest = Math.max(nameWidthEm(first.firstName), nameWidthEm(second.firstName));
+  const nameSizing = { "--jh-name-em": widest } as CSSProperties;
 
   return (
     <header
       id="jh-hero"
+      data-section="hero"
       className="relative isolate overflow-hidden bg-jh-night pb-16 text-jh-on-night sm:pb-20"
     >
       <div
@@ -54,7 +59,7 @@ export function Hero({ site }: { site: WeddingSite }) {
 
         <div
           className="jh-hero-grid mt-16"
-          data-names={total > 10 ? "stacked" : "row"}
+          data-names={widest > STACK_ABOVE_EM ? "stacked" : "row"}
           style={nameSizing}
         >
           <div className="[grid-area:arch] w-[min(76vw,21rem)] justify-self-center lg:w-(--jh-arch-width)">

@@ -42,6 +42,12 @@ export default async function Home() {
           Add your events, pick a look, and share a single link with every guest, wherever
           they are travelling from.
         </p>
+        <Link
+          href="/build"
+          className="mt-8 inline-flex min-h-12 items-center rounded-full bg-sv-gold px-7 text-lg font-medium text-sv-ink transition-colors hover:bg-[#ecc576]"
+        >
+          Create your wedding website
+        </Link>
 
         <section aria-labelledby="samples" className="mt-16">
           <h2 id="samples" className="text-base text-sv-pearl/70">

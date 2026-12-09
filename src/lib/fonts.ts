@@ -1,4 +1,4 @@
-import { Jost, Rozha_One } from "next/font/google";
+import { Gulzar, Jost, Rozha_One } from "next/font/google";
 
 /**
  * Platform fonts shared by ShaadiVerse itself and by every wedding template.
@@ -18,4 +18,16 @@ export const rozha = Rozha_One({
   subsets: ["latin"],
   variable: "--font-rozha",
   display: "swap",
+});
+
+/**
+ * Nastaliq for Urdu in ShaadiVerse's own screens, such as the builder's Urdu
+ * fields. The same font file as the Jharokha template's, so browsers fetch it once.
+ */
+export const nastaliq = Gulzar({
+  weight: "400",
+  subsets: ["arabic"],
+  variable: "--font-nastaliq",
+  display: "swap",
+  preload: false,
 });

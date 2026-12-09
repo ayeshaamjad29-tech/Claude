@@ -1,4 +1,5 @@
-import { test as base, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { test as base, expect, type Page } from "@playwright/test";
 
 /**
  * Every test also fails if the page throws or logs an error to the console,
@@ -52,3 +53,18 @@ export const samples = [
 
 /** The send button reads Send changes once a household has replied before. */
 export const SEND = /^Send (RSVP|changes)$/;
+
+/** Violations of the WCAG 2.2 A and AA rules that axe can test, one line each. */
+export async function axeViolations(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  return violations.map(
+    (violation) =>
+      `${violation.id}: ${violation.help} (${violation.nodes
+        .slice(0, 3)
+        .map((node) => node.target.join(" "))
+        .join(", ")})`,
+  );
+}

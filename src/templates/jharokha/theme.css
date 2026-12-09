@@ -130,9 +130,9 @@
 @layer components {
   /*
    * The hero grid is a size container so the names can be fitted to the
-   * space they actually have. Hero sets --jh-name-longest and
-   * --jh-name-total (character counts); 0.64em is a generous average glyph
-   * width for Bodoni Moda, so names never need to break mid-word.
+   * space they actually have. Hero sets --jh-name-em, the width of the wider
+   * name in ems (see name-width.ts), so names never need to break mid-word.
+   * The two name columns are equal, so each gets half of what is left.
    */
   .jh-hero-grid {
     container-type: inline-size;
@@ -152,11 +152,7 @@
     margin-top: 2rem;
     font-family: var(--jh-font-display);
     /* Both names and the ampersand share one line. */
-    font-size: clamp(
-      1.75rem,
-      (100cqi - 3.5rem) / (var(--jh-name-total, 9) * 0.64),
-      4.5rem
-    );
+    font-size: clamp(1.75rem, (100cqi - 3.5rem) / (2 * var(--jh-name-em, 3)), 4.5rem);
     line-height: 1;
     overflow-wrap: anywhere;
   }
@@ -172,7 +168,7 @@
     }
 
     .jh-hero-grid[data-names="stacked"] .jh-name {
-      font-size: clamp(1.75rem, 100cqi / (var(--jh-name-longest, 5) * 0.64), 4rem);
+      font-size: clamp(1.25rem, 100cqi / var(--jh-name-em, 3), 4rem);
     }
 
     .jh-hero-grid[data-names="stacked"] :is(.jh-amp, .jh-amp + .jh-name) {
@@ -215,11 +211,11 @@
       margin-top: 0;
       /* Each name fits the column beside the arch, at the same size as its partner. */
       font-size: clamp(
-        2.5rem,
+        1.75rem,
         min(
           6.6vw,
           (100cqi - var(--jh-arch-width) - 2 * var(--jh-hero-gap)) /
-            (2 * var(--jh-name-longest, 5) * 0.64)
+            (2 * var(--jh-name-em, 3))
         ),
         6.75rem
       );

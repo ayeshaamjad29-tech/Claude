@@ -5,8 +5,9 @@ self-service wedding website builder: couples enter their wedding details, choos
 describe an aesthetic, personalise and preview their site, then publish it with a paid
 package.
 
-This repository currently contains **Milestone 1: the website engine and first template**.
-Everything runs locally; there is no hosting, payment, paid API or domain configuration.
+This repository contains **Milestone 1: the website engine and first template**, and the
+first steps of the **self-service builder**. Everything runs locally; there is no hosting,
+payment, paid API or domain configuration.
 
 ## Run it locally
 
@@ -18,6 +19,7 @@ npm run dev
 ```
 
 - ShaadiVerse home: http://localhost:3000
+- The builder: http://localhost:3000/build (start a website; no account needed)
 - Sample wedding websites:
   - http://localhost:3000/w/zara-and-rayan: Lahore, four events, Kattha palette
   - http://localhost:3000/w/mahnoor-and-hamza: Karachi, Nikkah and Walima only, no story,
@@ -54,19 +56,28 @@ src/
 │   ├── attempts.ts           Limits how many wrong codes a client can try
 │   ├── actions.ts            Server Actions: find an invitation, send a reply
 │   └── useRsvp.ts            The RSVP flow without presentation, for any template
+├── builder/                  The self-service builder
+│   ├── draft.ts              Draft contract: lenient, saved as the couple types
+│   ├── progress.ts           What a draft still needs, step by step (browser and server)
+│   ├── to-site.ts            Draft → website content, with stand-ins for the preview
+│   ├── drafts.ts             Drafts in the database, found by their secret key
+│   ├── actions.ts            Server Actions: start a website, save a section
+│   ├── presets.ts            Event kinds, dress-code colours, suggested wording
+│   └── ui/                   Steps, fields, autosave, and the live preview
 ├── templates/                Designs: how content is presented
 │   ├── ids.ts                Every template id content may refer to
 │   ├── registry.ts           Template catalogue: name, description, palettes
 │   └── jharokha/             The first template (see below)
 ├── app/
 │   ├── page.tsx              ShaadiVerse home (lists sample sites for now)
-│   └── w/[slug]/page.tsx     The engine: load content by slug, render its template
+│   ├── w/[slug]/page.tsx     The engine: load content by slug, render its template
+│   └── build/                The builder: start page, /build/[key]/[step], preview
 ├── db/                       Local SQLite database: connection, migrations, samples
 ├── components/brand/         ShaadiVerse brand mark and "Made with ShaadiVerse"
 └── lib/                      Platform utilities (fonts, time-zone-aware dates)
 docs/                         Guides, and the generated content reference
 scripts/                      Placeholder images; content reference generator
-tests/e2e/                    Browser tests: accessibility, layout, RSVP, gallery
+tests/e2e/                    Browser tests: accessibility, layout, RSVP, gallery, builder
 ```
 
 - **Content** is plain data matching `weddingSiteSchema`. It is validated on load, so a
@@ -84,10 +95,32 @@ tests/e2e/                    Browser tests: accessibility, layout, RSVP, galler
   guessed. Try the sample links on the home page, such as
   `/w/zara-and-rayan?invite=K7M2QD`, then `npm run rsvp:replies -- zara-and-rayan`.
 
+## The builder
+
+Open http://localhost:3000/build and choose **Start your website**. There is no account
+yet: the website is opened by a secret link (`/build/<key>/couple`), and the start page
+lists the websites begun on this device. Anyone with the link can edit, so treat it like
+a password; only a hash of it is stored.
+
+Four steps so far, each saved automatically a moment after you stop typing:
+
+1. **The couple:** names in English and Urdu, family lines, city and time zone.
+2. **Your events:** one-tap Dholki, Mayun, Mehndi, Nikkah, Baraat, Rukhsati, Walima and
+   Reception, each with date, times, venue, Google Maps link, dress code with traditional
+   colours, and notes.
+3. **Words and story:** the Bismillah, invitation line, your story and the closing line,
+   with suggestions.
+4. **RSVP:** reply-by date, usual guest limit, dietary question and a WhatsApp contact.
+
+The live preview is the real template at phone size, beside the form on large screens
+and behind the **Preview** button on phones. Anything not filled in yet appears as a
+stand-in ("Venue to be announced"), and each step lists what is still needed before the
+site can be published, with a link to each field.
+
 ## Local data
 
 Everything is stored in one SQLite file, `.data/shaadiverse.sqlite`, created on first run
-(the folder is ignored by git). The sample weddings and guest lists are copied in from
+(the folder is ignored by git): published sites, builder drafts, guest lists and replies. The sample weddings and guest lists are copied in from
 `src/content/samples` and `src/rsvp/samples` each time the app starts. To start afresh,
 stop the server and delete the `.data` folder. Set `SHAADIVERSE_DATA_DIR` to keep the data
 somewhere else; the browser tests use `.data/e2e`, so they never touch your own replies.
@@ -116,8 +149,9 @@ façade.
   and turquoise of Multani kashi tiles, `#0B3034` and `#0B6E72`, on ivory `#F5F3EC`. A
   palette only reassigns the `--jh-*` variables in `theme.css`; its id is listed in
   `src/templates/ids.ts` so content can't name a palette the template doesn't have.
-- **Names that fit:** the couple's names are sized from their length and the space
-  available, so they never break mid-word. On phones, a long pair stacks vertically.
+- **Names that fit:** the couple's names are sized from their measured width in Bodoni
+  Moda (`name-width.ts`) and the space available, so they never break mid-word. On
+  phones, a wide pair stacks vertically.
 - **Type:** Bodoni Moda for names and headings, Gulzar Nastaliq for Urdu, Jost for text.
 - **Cultural details:** optional Bismillah, bilingual headings, parents' names as on a
   card, scalloped _jhalar_ (shamiana valance) between sections, a faint jaali lattice, and
@@ -152,6 +186,11 @@ browser with `npx playwright install chromium`.
   to their own wedding, and slow connections (a code typed or sent before the page's
   JavaScript has loaded still works).
 - **Gallery:** the viewer's keys, buttons, swipe, closing and focus return.
+- **Builder:** starting a website, autosave and reload, the start page's list of drafts,
+  the live preview following the form on phones and desktops, the "still to add" list
+  and its links, events (quick add, traditional colours, kind changes, removal),
+  WhatsApp numbers, unknown builder links, accessibility scans of every step, and
+  names from "Ali" to "Muhammad-Abdullah" fitting at every width.
 
 Checked by hand in Batch 3 and worth repeating before launch: a screen reader pass
 (headings, landmarks, Urdu read with `lang="ur"`), Windows high contrast mode, landscape
@@ -180,3 +219,9 @@ matters; test with real guests' phones and assistive technology before launch.
 - [x] Second sample wedding to prove the engine
 - [x] Mobile and accessibility QA, with automated browser tests
 - [x] Developer and content guides, with a generated field reference
+
+## Batch 4 progress: the builder
+
+- [x] Local database for sites, guest lists and replies; limit on wrong codes
+- [x] Builder, wedding details: couple, events, words, RSVP, with autosave and live preview
+- [ ] Builder, design and photos: template and palette, photo uploads, private preview link

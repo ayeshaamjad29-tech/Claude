@@ -31,7 +31,11 @@ export function Events({
   const events = eventsInOrder(site);
 
   return (
-    <section aria-labelledby="jh-events" className="relative bg-jh-paper text-jh-ink">
+    <section
+      aria-labelledby="jh-events"
+      data-section="events"
+      className="relative bg-jh-paper text-jh-ink"
+    >
       {hangFrom ? <Jhalar fill={hangFrom} bead="var(--jh-gold)" /> : null}
       <div className="mx-auto max-w-6xl px-5 pb-14 sm:pb-16">
         <div

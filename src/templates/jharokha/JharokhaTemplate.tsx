@@ -20,7 +20,7 @@ const PAPER = "var(--jh-paper)";
  * from the section above it on a scalloped jhalar in that section's colour.
  * Story, gallery and RSVP are optional, so the order is worked out here.
  */
-export function JharokhaTemplate({ site }: TemplateProps) {
+export function JharokhaTemplate({ site, mode = "live" }: TemplateProps) {
   const events = eventsInOrder(site);
   const lastEventGround = `var(--jh-mood-${events[events.length - 1].kind})`;
   const gallery = site.gallery && site.gallery.photos.length > 0 ? site.gallery : null;
@@ -37,7 +37,7 @@ export function JharokhaTemplate({ site }: TemplateProps) {
         {site.story ? <Story story={site.story} /> : null}
         <Events site={site} hangFrom={site.story ? undefined : NIGHT} />
         {gallery ? <Gallery gallery={gallery} hangFrom={lastEventGround} /> : null}
-        <Rsvp site={site} hangFrom={aboveRsvp} />
+        <Rsvp site={site} hangFrom={aboveRsvp} preview={mode === "preview"} />
       </main>
       <Footer site={site} hangFrom={aboveFooter} />
       {site.rsvp.enabled ? <RsvpLink /> : null}

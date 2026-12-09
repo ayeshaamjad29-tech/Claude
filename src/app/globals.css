@@ -10,6 +10,8 @@
 @theme inline {
   --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
   --font-brand: var(--font-rozha), Georgia, serif;
+  --font-urdu:
+    var(--font-nastaliq), "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
 }
 
 @theme {
@@ -19,6 +21,8 @@
   --color-sv-pearl: #f6f3fb;
   --color-sv-ink: #1a1530;
   --color-sv-muted: #5e5878;
+  --color-sv-error: #b0213a;
+  --color-sv-success: #1d6b45;
 }
 
 @layer base {

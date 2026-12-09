@@ -6,7 +6,11 @@ type Story = NonNullable<WeddingSite["story"]>;
 
 export function Story({ story }: { story: Story }) {
   return (
-    <section aria-labelledby="jh-story" className="relative bg-jh-paper text-jh-ink">
+    <section
+      aria-labelledby="jh-story"
+      data-section="story"
+      className="relative bg-jh-paper text-jh-ink"
+    >
       <Jhalar fill="var(--jh-night)" bead="var(--jh-gold)" />
 
       <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-14 px-5 pt-20 pb-20 sm:pt-28 sm:pb-28 lg:grid-cols-12">

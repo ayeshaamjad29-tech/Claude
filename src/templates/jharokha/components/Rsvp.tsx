@@ -5,7 +5,16 @@ import { Jhalar } from "./Jhalar";
 import { RsvpForm, type RsvpFormProps } from "./RsvpForm";
 import { SectionHeading } from "./SectionHeading";
 
-export function Rsvp({ site, hangFrom }: { site: WeddingSite; hangFrom: string }) {
+export function Rsvp({
+  site,
+  hangFrom,
+  preview = false,
+}: {
+  site: WeddingSite;
+  hangFrom: string;
+  /** In the builder's preview there is no guest list yet: show what guests will see. */
+  preview?: boolean;
+}) {
   const { rsvp } = site;
   if (!rsvp.enabled) return null;
 
@@ -40,6 +49,7 @@ export function Rsvp({ site, hangFrom }: { site: WeddingSite; hangFrom: string }
   return (
     <section
       id="rsvp"
+      data-section="rsvp"
       aria-labelledby="jh-rsvp"
       className="relative scroll-mt-2 bg-jh-paper text-jh-ink"
     >
@@ -56,8 +66,20 @@ export function Rsvp({ site, hangFrom }: { site: WeddingSite; hangFrom: string }
         </p>
 
         <div className="mt-10">
-          {/* The ?invite= code is read in the browser, so the page itself stays static. */}
-          <RsvpForm {...props} />
+          {preview ? (
+            <div className="max-w-md rounded-2xl border border-dashed border-jh-ink/30 bg-white/60 px-6 py-5">
+              <p className="text-lg font-medium">
+                Guests reply here with their invitation code.
+              </p>
+              <p className="mt-2 leading-relaxed text-jh-ink-muted">
+                Each household sees only the events it is invited to. Replies open once
+                your website is published.
+              </p>
+            </div>
+          ) : (
+            // The ?invite= code is read in the browser, so the page itself stays static.
+            <RsvpForm {...props} />
+          )}
         </div>
       </div>
     </section>

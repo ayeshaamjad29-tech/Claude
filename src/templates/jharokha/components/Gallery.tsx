@@ -11,6 +11,7 @@ export function Gallery({ gallery, hangFrom }: { gallery: Gallery; hangFrom: str
 
   return (
     <section
+      data-section="gallery"
       aria-labelledby="jh-gallery"
       className="relative bg-jh-night text-jh-on-night"
     >

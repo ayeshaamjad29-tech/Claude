@@ -8,6 +8,7 @@
 @theme inline {
   --color-jh-night: var(--jh-night);
   --color-jh-night-raised: var(--jh-night-raised);
+  --color-jh-night-deep: var(--jh-night-deep);
   --color-jh-on-night: var(--jh-on-night);
   --color-jh-on-night-muted: var(--jh-on-night-muted);
   --color-jh-paper: var(--jh-paper);
@@ -16,6 +17,8 @@
   --color-jh-gold: var(--jh-gold);
   --color-jh-gold-ink: var(--jh-gold-ink);
   --color-jh-accent: var(--jh-accent);
+  --color-jh-accent-hover: var(--jh-accent-hover);
+  --color-jh-error: var(--jh-error);
 
   --font-jh-display: var(--jh-font-display);
   --font-jh-urdu: var(--jh-font-urdu);
@@ -28,10 +31,17 @@
     var(--font-gulzar), "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
 }
 
+/*
+ * Palettes. Every text and background pairing meets WCAG AA contrast; check
+ * the same pairs again when adding a palette. Gold stays the same in every
+ * palette because the jaali pattern below is drawn in it.
+ */
+
 /* Kattha: henna-stain maroon, gota gold and rose-water paper. The default. */
 .jharokha {
   --jh-night: #33101a;
   --jh-night-raised: #451824;
+  --jh-night-deep: #1b070d;
   --jh-on-night: #f8ece6;
   --jh-on-night-muted: #d8bdb5;
   --jh-paper: #fbf4f1;
@@ -40,6 +50,24 @@
   --jh-gold: #d4b06a;
   --jh-gold-ink: #8a6420;
   --jh-accent: #9e1f33;
+  --jh-accent-hover: #861a2b;
+  --jh-error: #9e1f33;
+}
+
+/* Firozi: the turquoise and deep teal of Multani kashi tiles, with ivory glaze. */
+.jharokha[data-palette="firozi"] {
+  --jh-night: #0b3034;
+  --jh-night-raised: #123f44;
+  --jh-night-deep: #061c1f;
+  --jh-on-night: #eef5f2;
+  --jh-on-night-muted: #b5cfcb;
+  --jh-paper: #f5f3ec;
+  --jh-ink: #0e2a2d;
+  --jh-ink-muted: #4a6062;
+  --jh-gold-ink: #7f5c1c;
+  --jh-accent: #0b6e72;
+  --jh-accent-hover: #085a5d;
+  --jh-error: #a3242f;
 }
 
 /* Jaali: the carved star lattice of Mughal stone screens, as a faint ground. */
@@ -100,7 +128,14 @@
  * with the ampersand set as a medallion at the foot of the arch.
  */
 @layer components {
+  /*
+   * The hero grid is a size container so the names can be fitted to the
+   * space they actually have. Hero sets --jh-name-longest and
+   * --jh-name-total (character counts); 0.64em is a generous average glyph
+   * width for Bodoni Moda, so names never need to break mid-word.
+   */
   .jh-hero-grid {
+    container-type: inline-size;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     grid-template-areas:
@@ -116,9 +151,33 @@
   .jh-name {
     margin-top: 2rem;
     font-family: var(--jh-font-display);
-    font-size: clamp(2.75rem, 12.5vw, 4.5rem);
+    /* Both names and the ampersand share one line. */
+    font-size: clamp(
+      1.75rem,
+      (100cqi - 3.5rem) / (var(--jh-name-total, 9) * 0.64),
+      4.5rem
+    );
     line-height: 1;
     overflow-wrap: anywhere;
+  }
+
+  @media (width < 64rem) {
+    .jh-hero-grid[data-names="stacked"] {
+      grid-template-columns: 1fr;
+      grid-template-areas: "arch" "one" "amp" "two" "urdu" "p1" "p2";
+    }
+
+    .jh-hero-grid[data-names="stacked"] :is(.jh-name, .jh-amp) {
+      justify-self: center;
+    }
+
+    .jh-hero-grid[data-names="stacked"] .jh-name {
+      font-size: clamp(1.75rem, 100cqi / (var(--jh-name-longest, 5) * 0.64), 4rem);
+    }
+
+    .jh-hero-grid[data-names="stacked"] :is(.jh-amp, .jh-amp + .jh-name) {
+      margin-top: 0.25rem;
+    }
   }
 
   .jh-amp {
@@ -139,20 +198,31 @@
 
   @media (width >= 64rem) {
     .jh-hero-grid {
+      --jh-arch-width: clamp(18rem, 24vw, 22rem);
+      --jh-hero-gap: clamp(2rem, 4vw, 4.5rem);
       grid-template-rows: 1fr 1fr auto auto;
       grid-template-areas:
         "one arch two"
         "p1 arch p2"
         ". amp ."
         ". urdu .";
-      column-gap: clamp(2rem, 4vw, 4.5rem);
+      column-gap: var(--jh-hero-gap);
       align-items: stretch;
     }
 
     .jh-name {
       align-self: end;
       margin-top: 0;
-      font-size: clamp(4rem, 6.6vw, 6.75rem);
+      /* Each name fits the column beside the arch, at the same size as its partner. */
+      font-size: clamp(
+        2.5rem,
+        min(
+          6.6vw,
+          (100cqi - var(--jh-arch-width) - 2 * var(--jh-hero-gap)) /
+            (2 * var(--jh-name-longest, 5) * 0.64)
+        ),
+        6.75rem
+      );
     }
 
     .jh-amp {

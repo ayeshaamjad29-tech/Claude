@@ -9,7 +9,7 @@ type DateInput = string | Date;
 const toDate = (value: DateInput) =>
   typeof value === "string" ? new Date(value) : value;
 
-/** "Saturday 27 February 2027" */
+/** "Saturday 23 January 2027" */
 export function formatLongDate(value: DateInput, timeZone: string) {
   return new Intl.DateTimeFormat("en-GB", {
     weekday: "long",
@@ -20,7 +20,7 @@ export function formatLongDate(value: DateInput, timeZone: string) {
   }).format(toDate(value));
 }
 
-/** "25–28 February 2027", collapsing shared months and years. */
+/** "21–24 January 2027", collapsing shared months and years. */
 export function formatDateRange(start: DateInput, end: DateInput, timeZone: string) {
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",

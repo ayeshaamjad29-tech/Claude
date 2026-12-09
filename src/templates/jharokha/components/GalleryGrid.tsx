@@ -90,7 +90,7 @@ export function GalleryGrid({ photos }: { photos: Photo[] }) {
         onClick={(e) => {
           if (e.target === e.currentTarget) close();
         }}
-        className="m-0 h-dvh max-h-none w-full max-w-none bg-[#1b070d] p-0 text-jh-on-night backdrop:bg-black/70 open:flex open:flex-col"
+        className="m-0 h-dvh max-h-none w-full max-w-none bg-jh-night-deep p-0 text-jh-on-night backdrop:bg-black/70 open:flex open:flex-col"
       >
         {photo ? (
           <>

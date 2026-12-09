@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { celebrationDates, countdownEvent, coupleNames } from "@/content/derive";
 import type { WeddingSite } from "@/content/schema";
 import { formatLongDate } from "@/lib/datetime";
@@ -14,6 +15,15 @@ export function Hero({ site }: { site: WeddingSite }) {
   const { invocation, message } = site.invitation;
   const target = countdownEvent(site);
   const hasUrduNames = Boolean(first.urduName && second.urduName);
+
+  // Names are sized from their length so they never break mid-word. On
+  // phones, a pair too long to share one line is stacked, as on a card.
+  const lengths = [first.firstName, second.firstName].map((name) => [...name].length);
+  const total = lengths[0] + lengths[1];
+  const nameSizing = {
+    "--jh-name-longest": Math.max(...lengths),
+    "--jh-name-total": total,
+  } as CSSProperties;
 
   return (
     <header
@@ -42,8 +52,12 @@ export function Hero({ site }: { site: WeddingSite }) {
 
         <h1 className="sr-only">{coupleNames(site)}</h1>
 
-        <div className="jh-hero-grid mt-16">
-          <div className="[grid-area:arch] w-[min(76vw,21rem)] justify-self-center lg:w-[clamp(18rem,24vw,22rem)]">
+        <div
+          className="jh-hero-grid mt-16"
+          data-names={total > 10 ? "stacked" : "row"}
+          style={nameSizing}
+        >
+          <div className="[grid-area:arch] w-[min(76vw,21rem)] justify-self-center lg:w-(--jh-arch-width)">
             <ArchPhoto photo={site.hero.photo} sizes="(min-width: 1024px) 24vw, 76vw" />
           </div>
 

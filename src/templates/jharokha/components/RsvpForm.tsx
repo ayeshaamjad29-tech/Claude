@@ -19,7 +19,7 @@ export interface RsvpFormProps {
 const field =
   "mt-2 block w-full rounded-xl border border-jh-ink/20 bg-white/70 px-4 py-3 text-lg text-jh-ink focus-visible:border-jh-ink";
 const primaryButton =
-  "inline-flex min-h-12 items-center justify-center rounded-full bg-jh-accent px-7 text-base font-medium text-white transition-colors hover:bg-[#861a2b] disabled:opacity-60";
+  "inline-flex min-h-12 items-center justify-center rounded-full bg-jh-accent px-7 text-base font-medium text-white transition-colors hover:bg-jh-accent-hover disabled:opacity-60";
 const textButton =
   "underline decoration-jh-gold-ink/50 underline-offset-4 hover:decoration-jh-gold-ink";
 
@@ -76,7 +76,7 @@ export function RsvpForm({
           className={`${field} font-medium tracking-[0.25em] uppercase`}
         />
         {rsvp.codeError ? (
-          <p id="jh-invite-code-error" role="alert" className="mt-2 text-jh-accent">
+          <p id="jh-invite-code-error" role="alert" className="mt-2 text-jh-error">
             {rsvp.codeError}
           </p>
         ) : null}
@@ -231,7 +231,7 @@ export function RsvpForm({
                 ) : null}
               </div>
               {isMissing ? (
-                <p id={errorId} className="mt-3 text-jh-accent">
+                <p id={errorId} className="mt-3 text-jh-error">
                   Choose whether you&apos;ll attend the {event.name}.
                 </p>
               ) : null}
@@ -292,12 +292,12 @@ export function RsvpForm({
       </div>
 
       {rsvp.sendError ? (
-        <p role="alert" className="mt-6 text-jh-accent">
+        <p role="alert" className="mt-6 text-jh-error">
           {rsvp.sendError}
         </p>
       ) : null}
       {rsvp.missing.length > 0 ? (
-        <p role="alert" className="mt-6 text-jh-accent">
+        <p role="alert" className="mt-6 text-jh-error">
           Answer for{" "}
           {list.format(
             invited

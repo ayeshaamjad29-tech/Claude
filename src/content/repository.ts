@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { weddingSiteSchema, type WeddingSite, type WeddingSiteInput } from "./schema";
+import { mahnoorAndHamza } from "./samples/mahnoor-and-hamza";
 import { zaraAndRayan } from "./samples/zara-and-rayan";
 
 /**
@@ -9,7 +10,7 @@ import { zaraAndRayan } from "./samples/zara-and-rayan";
  * customers can create sites, only this module changes: it will read from a
  * database instead, and every page and template keeps working unchanged.
  */
-const sources: readonly WeddingSiteInput[] = [zaraAndRayan];
+const sources: readonly WeddingSiteInput[] = [zaraAndRayan, mahnoorAndHamza];
 
 function parse(input: WeddingSiteInput): WeddingSite {
   const result = weddingSiteSchema.safeParse(input);

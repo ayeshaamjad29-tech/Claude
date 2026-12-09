@@ -43,7 +43,7 @@ export function Countdown({
   eventName: string;
   startsAt: string;
   endsAt?: string;
-  /** Pre-formatted in the wedding's time zone, e.g. "Saturday 27 February 2027". */
+  /** Pre-formatted in the wedding's time zone, e.g. "Saturday 23 January 2027". */
   dateLabel: string;
 }) {
   const minute = useSyncExternalStore(subscribe, getMinute, getServerMinute);

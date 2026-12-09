@@ -17,7 +17,8 @@ export const invitationSchema = z.object({
   household: text,
   /** Whose guests they are, for the families' own planning. */
   side: z.enum(["bride", "groom", "both"]),
-  maxGuests: z.number().int().min(1).max(20),
+  /** How many people may come, the household included. Defaults to the site's rsvp.maxGuestsPerInvite. */
+  maxGuests: z.number().int().min(1).max(20).optional(),
   eventIds: z.array(slug).min(1),
 });
 
@@ -37,8 +38,12 @@ export const guestListSchema = z
     });
   });
 
-export type Invitation = z.infer<typeof invitationSchema>;
-export type GuestList = z.infer<typeof guestListSchema>;
+/** An invitation with the site's defaults applied: every field is settled. */
+export type Invitation = z.infer<typeof invitationSchema> & { maxGuests: number };
+export interface GuestList {
+  siteSlug: string;
+  invitations: Invitation[];
+}
 export type GuestListInput = z.input<typeof guestListSchema>;
 
 /** A guest's reply as it arrives from the browser: untrusted until parsed. */

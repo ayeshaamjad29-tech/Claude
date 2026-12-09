@@ -83,8 +83,8 @@ export const zaraAndRayan = {
       kind: "mehndi",
       name: "Mehndi",
       urduName: "مہندی",
-      startsAt: "2027-02-25T19:30:00+05:00",
-      endsAt: "2027-02-26T00:30:00+05:00",
+      startsAt: "2027-01-21T19:30:00+05:00",
+      endsAt: "2027-01-22T00:30:00+05:00",
       hostedBy: "the Siddiqui family",
       description:
         "Dholak, dancing and henna under the lights. Both families take the floor, and the dance-off is not optional.",
@@ -113,8 +113,8 @@ export const zaraAndRayan = {
       kind: "nikkah",
       name: "Nikkah",
       urduName: "نکاح",
-      startsAt: "2027-02-26T15:30:00+05:00",
-      endsAt: "2027-02-26T18:00:00+05:00",
+      startsAt: "2027-01-22T15:30:00+05:00",
+      endsAt: "2027-01-22T18:00:00+05:00",
       hostedBy: "the Siddiqui family",
       description: "The Nikkah ceremony, followed by hi-tea in the garden.",
       venue: {
@@ -140,8 +140,8 @@ export const zaraAndRayan = {
       kind: "baraat",
       name: "Baraat",
       urduName: "بارات",
-      startsAt: "2027-02-27T20:00:00+05:00",
-      endsAt: "2027-02-28T00:00:00+05:00",
+      startsAt: "2027-01-23T20:00:00+05:00",
+      endsAt: "2027-01-24T00:00:00+05:00",
       hostedBy: "the Siddiqui family",
       description:
         "The Baraat arrives to dhol at 8. Dinner follows, and the Rukhsati closes the evening.",
@@ -169,8 +169,8 @@ export const zaraAndRayan = {
       kind: "walima",
       name: "Walima",
       urduName: "ولیمہ",
-      startsAt: "2027-02-28T20:00:00+05:00",
-      endsAt: "2027-02-28T23:30:00+05:00",
+      startsAt: "2027-01-24T20:00:00+05:00",
+      endsAt: "2027-01-24T23:30:00+05:00",
       hostedBy: "Mrs. Farah & Mr. Tariq Qureshi",
       description: "The Qureshi family welcomes Zara home, with dinner for everyone.",
       venue: {
@@ -194,7 +194,7 @@ export const zaraAndRayan = {
 
   rsvp: {
     enabled: true,
-    deadline: "2027-01-31",
+    deadline: "2027-01-07",
     maxGuestsPerInvite: 4,
     askDietaryRequirements: true,
     contact: {

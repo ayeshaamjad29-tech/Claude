@@ -18,7 +18,10 @@ npm run dev
 ```
 
 - ShaadiVerse home: http://localhost:3000
-- Sample wedding website: http://localhost:3000/w/zara-and-rayan
+- Sample wedding websites:
+  - http://localhost:3000/w/zara-and-rayan: Lahore, four events, Kattha palette
+  - http://localhost:3000/w/mahnoor-and-hamza: Karachi, Nikkah and Walima only, no story,
+    Firozi palette
 
 | Script                   | What it does                                           |
 | ------------------------ | ------------------------------------------------------ |
@@ -103,9 +106,13 @@ façade.
 - **Signature:** the hero photo seen through a cusped Mughal arch traced in gold (geometry
   in `arch.ts`). On load the arch is drawn, then the photo and names appear. Reduced-
   motion preferences are respected.
-- **Colour (Kattha palette):** henna-stain maroon night `#33101A`, gota gold `#D4B06A`,
-  rose-water paper `#FBF4F1`, bridal red `#9E1F33`. Palettes swap only `--jh-*`
-  variables in `theme.css`.
+- **Palettes:** _Kattha_ (the default): henna-stain maroon night `#33101A`, gota gold
+  `#D4B06A`, rose-water paper `#FBF4F1`, bridal red `#9E1F33`. _Firozi_: the deep teal
+  and turquoise of Multani kashi tiles, `#0B3034` and `#0B6E72`, on ivory `#F5F3EC`. A
+  palette only reassigns the `--jh-*` variables in `theme.css`; its id is listed in
+  `src/templates/ids.ts` so content can't name a palette the template doesn't have.
+- **Names that fit:** the couple's names are sized from their length and the space
+  available, so they never break mid-word. On phones, a long pair stacks vertically.
 - **Type:** Bodoni Moda for names and headings, Gulzar Nastaliq for Urdu, Jost for text.
 - **Cultural details:** optional Bismillah, bilingual headings, parents' names as on a
   card, scalloped _jhalar_ (shamiana valance) between sections, a faint jaali lattice, and
@@ -139,6 +146,6 @@ updating the sample's content file.
 - [x] Events programme: dates, times, venues, map links, dress codes
 - [x] RSVP with family invitation codes and personalised links
 - [x] Photo gallery with a full-screen viewer
-- [ ] Second sample wedding to prove the engine
+- [x] Second sample wedding to prove the engine
 - [ ] Mobile and accessibility QA
 - [ ] Developer documentation pass

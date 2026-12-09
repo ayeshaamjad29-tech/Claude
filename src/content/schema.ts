@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { templateIds } from "@/templates/ids";
+import { templateIds, templatePaletteIds } from "@/templates/ids";
 
 /**
  * The wedding content contract.
@@ -123,6 +123,7 @@ export const rsvpSchema = z.object({
   enabled: z.boolean().default(true),
   /** Last day to reply, as a calendar date in the wedding's time zone. */
   deadline: z.iso.date(),
+  /** The guest limit for invitations on the guest list that don't set their own. */
   maxGuestsPerInvite: z.number().int().min(1).max(20).default(4),
   askDietaryRequirements: z.boolean().default(true),
   contact: z
@@ -145,11 +146,22 @@ export const gallerySchema = z.object({
   photos: z.array(photoSchema).default([]),
 });
 
-export const designSchema = z.object({
-  templateId: z.enum(templateIds),
-  /** A colour variant offered by the chosen template. */
-  palette: text.optional(),
-});
+export const designSchema = z
+  .object({
+    templateId: z.enum(templateIds),
+    /** A colour variant offered by the chosen template. Leave out for its default. */
+    palette: text.optional(),
+  })
+  .superRefine((design, ctx) => {
+    const offered: readonly string[] = templatePaletteIds[design.templateId];
+    if (design.palette !== undefined && !offered.includes(design.palette)) {
+      ctx.addIssue({
+        code: "custom",
+        message: `The ${design.templateId} template offers these palettes: ${offered.join(", ")}`,
+        path: ["palette"],
+      });
+    }
+  });
 
 export const weddingSiteSchema = z
   .object({

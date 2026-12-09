@@ -1,4 +1,4 @@
-import { celebrationDayCount, countInWords, eventsInOrder } from "@/content/derive";
+import { celebrationDaySpan, countInWords, eventsInOrder } from "@/content/derive";
 import type { EventKind, WeddingEvent, WeddingSite } from "@/content/schema";
 import { dateParts, formatTimeSpan, gmtOffset } from "@/lib/datetime";
 import { mapLink } from "@/lib/maps";
@@ -10,7 +10,7 @@ const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function summary(site: WeddingSite) {
   const events = site.events.length;
-  const days = celebrationDayCount(site);
+  const days = celebrationDaySpan(site);
   const offset = gmtOffset(site.events[0].startsAt, site.timeZone);
   const span = days > 1 ? ` over ${countInWords(days)} days` : "";
   return `${capitalise(countInWords(events))} ${events === 1 ? "celebration" : "celebrations"}${span}. All times are ${site.city} time (${offset}).`;

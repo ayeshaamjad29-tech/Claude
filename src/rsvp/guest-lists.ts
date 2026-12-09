@@ -7,13 +7,14 @@ import {
   type GuestListInput,
   type Invitation,
 } from "./schema";
+import { mahnoorAndHamzaGuests } from "./samples/mahnoor-and-hamza";
 import { zaraAndRayanGuests } from "./samples/zara-and-rayan";
 
 /**
  * Where guest lists come from. Like the content repository, only this module
  * changes when guest lists move into a database.
  */
-const sources: readonly GuestListInput[] = [zaraAndRayanGuests];
+const sources: readonly GuestListInput[] = [zaraAndRayanGuests, mahnoorAndHamzaGuests];
 
 async function load(input: GuestListInput): Promise<GuestList> {
   const result = guestListSchema.safeParse(input);
@@ -35,7 +36,13 @@ async function load(input: GuestListInput): Promise<GuestList> {
       );
     }
   }
-  return result.data;
+  return {
+    siteSlug: result.data.siteSlug,
+    invitations: result.data.invitations.map((invitation) => ({
+      ...invitation,
+      maxGuests: invitation.maxGuests ?? site.rsvp.maxGuestsPerInvite,
+    })),
+  };
 }
 
 export async function getGuestList(siteSlug: string): Promise<GuestList | null> {

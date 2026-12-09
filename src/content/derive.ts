@@ -23,7 +23,7 @@ export function coupleNames(site: WeddingSite, joiner = "&") {
   return `${first.firstName} ${joiner} ${second.firstName}`;
 }
 
-/** The span of the celebrations, such as "25–28 February 2027". */
+/** The span of the celebrations, such as "21–24 January 2027". */
 export function celebrationDates(site: WeddingSite) {
   const events = eventsInOrder(site);
   const first = events[0];
@@ -50,8 +50,15 @@ export function countInWords(n: number) {
   return numberWords[n] ?? String(n);
 }
 
-/** How many distinct calendar days the celebrations start on, in the wedding's time zone. */
-export function celebrationDayCount(site: WeddingSite) {
+/**
+ * How many calendar days the celebrations span, from the first event's day to
+ * the last, in the wedding's time zone: a Friday Nikkah and a Sunday Walima
+ * span three days.
+ */
+export function celebrationDaySpan(site: WeddingSite) {
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: site.timeZone });
-  return new Set(site.events.map((event) => day.format(new Date(event.startsAt)))).size;
+  const days = site.events.map((event) =>
+    Date.parse(day.format(new Date(event.startsAt))),
+  );
+  return Math.round((Math.max(...days) - Math.min(...days)) / 86_400_000) + 1;
 }

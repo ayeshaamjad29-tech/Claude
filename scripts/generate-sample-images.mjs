@@ -330,8 +330,11 @@ function jaaliScene({ width, height }) {
     ${svgClose}`;
 }
 
-/** Motia (jasmine) gajras laid on maroon velvet. */
-function gajraScene({ width, height, seed }) {
+const maroonVelvet = { light: "#6a1828", dark: "#2a0710", pile: [0.2, 0.02, 0.05] };
+const tealVelvet = { light: "#17575c", dark: "#05201f", pile: [0.02, 0.16, 0.16] };
+
+/** Motia (jasmine) gajras laid on velvet: maroon by default. */
+function gajraScene({ width, height, seed, velvet = maroonVelvet }) {
   const random = createRandom(seed);
   const bud = (x, y, a, s) =>
     `<g transform="translate(${round(x)} ${round(y)}) rotate(${round(a)}) scale(${round(s * 100) / 100})"><ellipse rx="9" ry="15" fill="url(#bud)"/><ellipse cy="13" rx="5" ry="4" fill="#7c8f4a"/></g>`;
@@ -360,9 +363,9 @@ function gajraScene({ width, height, seed }) {
     width,
     height,
     `
-    <radialGradient id="velvet" cx="0.4" cy="0.35" r="0.9"><stop offset="0" stop-color="#6a1828"/><stop offset="1" stop-color="#2a0710"/></radialGradient>
+    <radialGradient id="velvet" cx="0.4" cy="0.35" r="0.9"><stop offset="0" stop-color="${velvet.light}"/><stop offset="1" stop-color="${velvet.dark}"/></radialGradient>
     <radialGradient id="bud" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6ddc8"/></radialGradient>
-    <filter id="pile"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="11"/><feColorMatrix values="0 0 0 0 0.2  0 0 0 0 0.02  0 0 0 0 0.05  0 0 0 0.25 0"/></filter>
+    <filter id="pile"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="11"/><feColorMatrix values="0 0 0 0 ${velvet.pile[0]}  0 0 0 0 ${velvet.pile[1]}  0 0 0 0 ${velvet.pile[2]}  0 0 0 0.25 0"/></filter>
     ${blur("shade", 4)}`,
   )}
     <rect width="100%" height="100%" fill="url(#velvet)"/>
@@ -415,31 +418,201 @@ function lahoreScene({ width, height, seed }) {
     ${svgClose}`;
 }
 
-const gallery = "public/samples/zara-and-rayan/gallery";
+/** Fanoos: pierced brass lanterns hung at different heights, glowing at dusk. */
+function lanternsScene({ width, height, seed }) {
+  const random = createRandom(seed);
+  const body = "M-34 -58 L34 -58 L46 4 L32 66 L-32 66 L-46 4Z";
+  const lantern = ({ x, y, depth }) => {
+    const s = round((0.45 + depth * 1.15) * 100) / 100;
+    const focus =
+      depth < 0.45 ? 'filter="url(#far)"' : depth < 0.7 ? 'filter="url(#mid)"' : "";
+    return `<g ${focus} opacity="${round((0.55 + depth * 0.45) * 100) / 100}">
+      <line x1="${round(x)}" y1="-10" x2="${round(x)}" y2="${round(y - 127 * s)}" stroke="#3a2610" stroke-width="${round(2.2 * s)}"/>
+      <circle cx="${round(x)}" cy="${round(y)}" r="${round(170 * s)}" fill="#ff9a3c" opacity="0.2" filter="url(#halo)"/>
+      <g transform="translate(${round(x)} ${round(y)}) scale(${s})">
+        <circle cy="-124" r="7" fill="none" stroke="#9a7230" stroke-width="3"/>
+        <path d="M-26 -62 Q0 -120 26 -62Z" fill="url(#brass)"/>
+        <rect x="-36" y="-66" width="72" height="9" rx="3" fill="#b8893a"/>
+        <path d="${body}" fill="url(#brass)"/>
+        <path d="${body}" fill="url(#pierce)"/>
+        <path d="${body}" fill="url(#inner)"/>
+        <path d="M-12 -58 L-16 66 M12 -58 L16 66" stroke="#4a2f10" stroke-width="3" opacity="0.6"/>
+        <rect x="-34" y="64" width="68" height="8" rx="3" fill="#b8893a"/>
+        <path d="M-14 72 L14 72 L0 98Z" fill="url(#brass)"/>
+      </g></g>`;
+  };
+  const lanterns = Array.from({ length: 15 }, (_, i) => ({
+    x: ((i + between(random, 0.1, 0.9)) / 15) * width,
+    y: between(random, height * 0.2, height * 0.82),
+    depth: random(),
+  }))
+    .sort((a, b) => a.depth - b.depth)
+    .map(lantern)
+    .join("");
+  const bokeh = Array.from(
+    { length: 46 },
+    () =>
+      `<circle cx="${round(between(random, 0, width))}" cy="${round(between(random, 0, height))}" r="${round(between(random, 6, 26))}" fill="${pick(random, ["#ffcf7a", "#ffb35c", "#f6e3b0"])}" opacity="${round(between(random, 0.12, 0.4) * 100) / 100}"/>`,
+  ).join("");
+  return `${svgOpen(
+    width,
+    height,
+    `
+    <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03171a"/><stop offset="0.6" stop-color="#0b3236"/><stop offset="1" stop-color="#1a4a48"/></linearGradient>
+    <radialGradient id="warm" cx="0.7" cy="0.85" r="0.6"><stop offset="0" stop-color="#e8891c" stop-opacity="0.22"/><stop offset="1" stop-color="#e8891c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2e1c0a"/><stop offset="0.3" stop-color="#7a5522"/><stop offset="0.55" stop-color="#c9973f"/><stop offset="0.8" stop-color="#6b4a1c"/><stop offset="1" stop-color="#2a1908"/></linearGradient>
+    <pattern id="pierce" width="14" height="12" patternUnits="userSpaceOnUse"><circle cx="7" cy="3" r="2.4" fill="#ffe7a8"/><circle cx="0" cy="9" r="2.4" fill="#ffd27a"/><circle cx="14" cy="9" r="2.4" fill="#ffd27a"/></pattern>
+    <radialGradient id="inner" cx="0.5" cy="0.55" r="0.6"><stop offset="0" stop-color="#ffcf6e" stop-opacity="0.55"/><stop offset="1" stop-color="#ffcf6e" stop-opacity="0"/></radialGradient>
+    ${blur("halo", 30)}${blur("far", 5)}${blur("mid", 1.6)}${blur("bokeh", 9)}`,
+  )}
+    <rect width="100%" height="100%" fill="url(#dusk)"/>
+    <rect width="100%" height="100%" fill="url(#warm)"/>
+    <g filter="url(#bokeh)">${bokeh}</g>
+    ${lanterns}
+    ${svgClose}`;
+}
+
+/** Sunset over the Arabian Sea from Karachi's Seaview. */
+function seaScene({ width, height, seed }) {
+  const random = createRandom(seed);
+  const horizon = height * 0.56;
+  const sunX = width * 0.62;
+  const glints = Array.from({ length: 70 }, (_, i) => {
+    const t = i / 70;
+    const y = horizon + 6 + t ** 1.4 * (height - horizon);
+    const w = between(random, 30, 150) * (1 + t * 3);
+    const x = sunX + between(random, -1, 1) * (10 + t * 140);
+    return `<ellipse cx="${round(x)}" cy="${round(y)}" rx="${round(w / 2)}" ry="${round(1.6 + t * 3)}" fill="#ffd99e" opacity="${round((1 - t) * 0.75 * 100) / 100}"/>`;
+  }).join("");
+  const waves = Array.from({ length: 140 }, () => {
+    const t = random();
+    const y = horizon + 10 + t ** 1.6 * (height - horizon - 10);
+    const len = between(random, 30, 140) * (1 + t * 2.5);
+    const x = between(random, -100, width);
+    return `<line x1="${round(x)}" y1="${round(y)}" x2="${round(x + len)}" y2="${round(y)}" stroke="#bfe3dc" stroke-width="${round(1 + t * 2.5)}" opacity="${round(between(random, 0.08, 0.24) * 100) / 100}"/>`;
+  }).join("");
+  const lights = Array.from(
+    { length: 22 },
+    () =>
+      `<circle cx="${round(between(random, 10, width * 0.3))}" cy="${round(horizon - between(random, 2, 14))}" r="${round(between(random, 1.4, 3))}" fill="#ffe2a6"/>`,
+  ).join("");
+  return `${svgOpen(
+    width,
+    height,
+    `
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d3a44"/><stop offset="0.45" stop-color="#3f7d80"/><stop offset="0.8" stop-color="#e8a46a"/><stop offset="1" stop-color="#f7cd8e"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d6e6c"/><stop offset="0.3" stop-color="#174649"/><stop offset="1" stop-color="#06232a"/></linearGradient>
+    ${blur("glow", 40)}${blur("cloud", 14)}${blur("haze", 2)}`,
+  )}
+    <rect width="100%" height="${round(horizon)}" fill="url(#sky)"/>
+    <g filter="url(#cloud)" fill="#f2b08a" opacity="0.45">
+      <ellipse cx="${round(width * 0.25)}" cy="${round(horizon * 0.55)}" rx="${round(width * 0.22)}" ry="16"/>
+      <ellipse cx="${round(width * 0.72)}" cy="${round(horizon * 0.42)}" rx="${round(width * 0.18)}" ry="12"/>
+      <ellipse cx="${round(width * 0.55)}" cy="${round(horizon * 0.7)}" rx="${round(width * 0.25)}" ry="10"/>
+    </g>
+    <circle cx="${round(sunX)}" cy="${round(horizon - 10)}" r="200" fill="#ffcf8a" opacity="0.55" filter="url(#glow)"/>
+    <circle cx="${round(sunX)}" cy="${round(horizon - 10)}" r="48" fill="#fff1c9"/>
+    <rect y="${round(horizon)}" width="100%" height="${round(height - horizon)}" fill="url(#sea)"/>
+    <path d="M0 ${round(horizon)} V${round(horizon - 16)} Q${round(width * 0.12)} ${round(horizon - 30)} ${round(width * 0.24)} ${round(horizon - 12)} L${round(width * 0.32)} ${round(horizon)}Z" fill="#0c2a2e" filter="url(#haze)"/>
+    ${lights}
+    <g filter="url(#haze)">${glints}</g>
+    ${waves}
+    <g transform="translate(${round(width * 0.3)} ${round(horizon + 46)})" fill="#06191c"><path d="M-60 0 Q0 16 64 0 L52 12 Q0 22 -48 12Z"/><rect x="-2" y="-70" width="3" height="70"/><path d="M2 -66 L40 -8 L2 -8Z" opacity="0.85"/></g>
+    ${svgClose}`;
+}
+
+/** Hand-painted Multani kashi tiles: cobalt and turquoise flowers on white glaze. */
+function tilesScene({ width, height }) {
+  const size = 300;
+  const c = size / 2;
+  const petals = (count, cy, rx, ry, fill, offset = 0) =>
+    ring(
+      count,
+      (a) =>
+        `<ellipse transform="translate(${c} ${c}) rotate(${round(a + offset)})" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}"/>`,
+    );
+  const corner = (x, y) =>
+    `<circle cx="${x}" cy="${y}" r="44" fill="#1d3f8f"/><circle cx="${x}" cy="${y}" r="30" fill="#18a0a4"/><circle cx="${x}" cy="${y}" r="11" fill="#f3f1ea"/>`;
+  const leaves = [45, 135, 225, 315]
+    .map(
+      (a) =>
+        `<ellipse transform="translate(${c} ${c}) rotate(${a}) translate(0 -98)" rx="13" ry="30" fill="#18a0a4"/><path transform="translate(${c} ${c}) rotate(${a}) translate(0 -98)" d="M0 -28 V28" stroke="#1d3f8f" stroke-width="2.5"/>`,
+    )
+    .join("");
+  const dots = ring(
+    16,
+    (a) =>
+      `<circle transform="translate(${c} ${c}) rotate(${round(a + 11.25)})" cy="-118" r="4.5" fill="#1d3f8f"/>`,
+  );
+  return `${svgOpen(
+    width,
+    height,
+    `
+    <filter id="brush"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+    <radialGradient id="glaze" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#fbfaf5"/><stop offset="1" stop-color="#e7e2d4"/></radialGradient>
+    <pattern id="tile" width="${size}" height="${size}" patternUnits="userSpaceOnUse">
+      <rect width="${size}" height="${size}" fill="url(#glaze)"/>
+      <g filter="url(#brush)">
+        ${corner(0, 0)}${corner(size, 0)}${corner(0, size)}${corner(size, size)}
+        ${leaves}${dots}
+        ${petals(8, -58, 22, 50, "#1d3f8f")}${petals(8, -40, 12, 30, "#18a0a4", 22.5)}
+        <circle cx="${c}" cy="${c}" r="20" fill="#1d3f8f"/><circle cx="${c}" cy="${c}" r="8" fill="#f3f1ea"/>
+      </g>
+      <rect x="1.5" y="1.5" width="${size - 3}" height="${size - 3}" fill="none" stroke="#cfc7b5" stroke-width="3"/>
+    </pattern>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.35"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.18"/></linearGradient>`,
+  )}
+    <rect x="-70" y="-40" width="${width + 140}" height="${height + 80}" fill="url(#tile)"/>
+    <rect width="100%" height="100%" fill="url(#sheen)"/>
+    ${svgClose}`;
+}
+
+const zara = "public/samples/zara-and-rayan";
+const mahnoor = "public/samples/mahnoor-and-hamza";
 
 const outputs = [
   {
-    file: "public/samples/zara-and-rayan/hero.jpg",
+    file: `${zara}/hero.jpg`,
     svg: shaadiLightsScene({ width: 1600, height: 2000, seed: 2027 }),
   },
-  { file: `${gallery}/mehndi.jpg`, svg: mehndiScene({ width: 1200, height: 1500 }) },
+  { file: `${zara}/gallery/mehndi.jpg`, svg: mehndiScene({ width: 1200, height: 1500 }) },
   {
-    file: `${gallery}/marigolds.jpg`,
+    file: `${zara}/gallery/marigolds.jpg`,
     svg: marigoldScene({ width: 1200, height: 1800, seed: 12 }),
   },
   {
-    file: `${gallery}/petals.jpg`,
+    file: `${zara}/gallery/petals.jpg`,
     svg: petalsScene({ width: 1800, height: 1200, seed: 27 }),
   },
-  { file: `${gallery}/diyas.jpg`, svg: diyasScene({ width: 1800, height: 1200 }) },
-  { file: `${gallery}/jaali.jpg`, svg: jaaliScene({ width: 1400, height: 1400 }) },
+  { file: `${zara}/gallery/diyas.jpg`, svg: diyasScene({ width: 1800, height: 1200 }) },
+  { file: `${zara}/gallery/jaali.jpg`, svg: jaaliScene({ width: 1400, height: 1400 }) },
   {
-    file: `${gallery}/gajra.jpg`,
+    file: `${zara}/gallery/gajra.jpg`,
     svg: gajraScene({ width: 1200, height: 1500, seed: 5 }),
   },
   {
-    file: `${gallery}/lahore.jpg`,
+    file: `${zara}/gallery/lahore.jpg`,
     svg: lahoreScene({ width: 1800, height: 1200, seed: 1947 }),
+  },
+  {
+    file: `${mahnoor}/hero.jpg`,
+    svg: lanternsScene({ width: 1600, height: 2000, seed: 1903 }),
+  },
+  {
+    file: `${mahnoor}/gallery/sea.jpg`,
+    svg: seaScene({ width: 1800, height: 1200, seed: 24 }),
+  },
+  {
+    file: `${mahnoor}/gallery/tiles.jpg`,
+    svg: tilesScene({ width: 1200, height: 1500 }),
+  },
+  {
+    file: `${mahnoor}/gallery/motia.jpg`,
+    svg: gajraScene({ width: 1200, height: 1500, seed: 9, velvet: tealVelvet }),
+  },
+  {
+    file: `${mahnoor}/gallery/fanoos.jpg`,
+    svg: lanternsScene({ width: 1800, height: 1200, seed: 67 }),
   },
 ];
 

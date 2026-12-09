@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ShaadiVerseMark } from "@/components/brand/ShaadiVerseMark";
 import { celebrationDates, coupleNames } from "@/content/derive";
-import { listWeddingSites } from "@/content/repository";
+import { listSampleSites } from "@/content/repository";
 import type { WeddingSite } from "@/content/schema";
 import { invitationPath } from "@/rsvp/codes";
 import { getGuestList } from "@/rsvp/guest-lists";
@@ -21,7 +21,7 @@ function designName(site: WeddingSite) {
 }
 
 export default async function Home() {
-  const sites = await listWeddingSites();
+  const sites = await listSampleSites();
   const guestLists = await Promise.all(sites.map((site) => getGuestList(site.slug)));
   const guestBooks = sites
     .map((site, index) => ({ site, invitations: guestLists[index]?.invitations ?? [] }))

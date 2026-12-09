@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, samples, test } from "./fixtures";
+import { SEND, expect, samples, test } from "./fixtures";
 
 /*
  * Automated accessibility checks. They catch roughly a third of WCAG issues
@@ -68,12 +68,12 @@ for (const sample of samples) {
     });
 
     test("RSVP confirmation", async ({ page }) => {
-      await page.goto(invitationUrl);
+      await page.goto(`/w/${sample.slug}?invite=${sample.replier.code}`);
       await expect(page.getByRole("heading", { name: /^Dear / })).toBeVisible();
       for (const option of await page.getByText("Not attending", { exact: true }).all()) {
         await option.click();
       }
-      await page.getByRole("button", { name: "Send RSVP" }).click();
+      await page.getByRole("button", { name: SEND }).click();
       await expect(page.getByRole("heading", { name: /^Shukriya/ })).toBeVisible();
       expect(await axeViolations(page)).toEqual([]);
     });

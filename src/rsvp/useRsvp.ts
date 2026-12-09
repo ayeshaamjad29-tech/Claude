@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { lookupInvitation, sendRsvp } from "./actions";
 import { normaliseInviteCode } from "./codes";
-import type { InvitationView, RsvpReply } from "./types";
+import type { InvitationView, RsvpReply, StoredReply } from "./types";
 
 /**
  * The RSVP flow without any presentation, so every template can dress it
@@ -37,6 +37,10 @@ export function useRsvp({
   const [invitation, setInvitation] = useState<InvitationView | null>(null);
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [details, setDetails] = useState<Details>(emptyDetails);
+  /** The household's current reply on record, if they have replied before. */
+  const [savedReply, setSavedReply] = useState<StoredReply | null>(null);
+  /** Whether the reply just sent replaced an earlier one. */
+  const [sentAsUpdate, setSentAsUpdate] = useState(false);
   const [codeError, setCodeError] = useState<string | null>(null);
   const [missing, setMissing] = useState<string[]>([]);
   const [sendError, setSendError] = useState<string | null>(null);
@@ -59,15 +63,36 @@ export function useRsvp({
           return;
         }
         const found = result.invitation;
+        const previous = result.reply;
         setInvitation(found);
         setCode(found.code);
+        setSavedReply(previous);
+        // A household that replied before starts from its answers on record.
         setAnswers(
           Object.fromEntries(
-            found.eventIds.map((id) => [
-              id,
-              { attending: null, guests: found.maxGuests },
-            ]),
+            found.eventIds.map((id): [string, Answer] => {
+              const earlier = previous?.answers.find((answer) => answer.eventId === id);
+              if (!earlier) return [id, { attending: null, guests: found.maxGuests }];
+              return [
+                id,
+                {
+                  attending: earlier.attending,
+                  guests: earlier.attending
+                    ? Math.min(Math.max(earlier.guests, 1), found.maxGuests)
+                    : found.maxGuests,
+                },
+              ];
+            }),
           ),
+        );
+        setDetails(
+          previous
+            ? {
+                whatsapp: previous.whatsapp ?? "",
+                dietary: previous.dietary ?? "",
+                message: previous.message ?? "",
+              }
+            : emptyDetails,
         );
         setMissing([]);
         setSendError(null);
@@ -125,8 +150,11 @@ export function useRsvp({
     setSendError(null);
     startTransition(async () => {
       const result = await sendRsvp(siteSlug, invitation.code, reply);
-      if (result.ok) setStage("sent");
-      else setSendError(result.error);
+      if (result.ok) {
+        setSentAsUpdate(savedReply !== null);
+        setSavedReply(result.reply);
+        setStage("sent");
+      } else setSendError(result.error);
     });
     return [];
   };
@@ -142,6 +170,7 @@ export function useRsvp({
     setCode("");
     setAnswers({});
     setDetails(emptyDetails);
+    setSavedReply(null);
     setMissing([]);
     setSendError(null);
     setStage("code");
@@ -154,6 +183,8 @@ export function useRsvp({
     invitation,
     answers,
     details,
+    savedReply,
+    sentAsUpdate,
     codeError,
     missing,
     sendError,

@@ -10,7 +10,7 @@ Everything runs locally; there is no hosting, payment, paid API or domain config
 
 ## Run it locally
 
-Requires Node.js 20.9 or newer.
+Requires Node.js 22.13 or newer (for its built-in SQLite).
 
 ```bash
 npm install
@@ -31,6 +31,7 @@ npm run dev
 | `npm run format`         | Format all files with Prettier                              |
 | `npm run images:samples` | Regenerate the placeholder photos for the sample sites      |
 | `npm run docs:content`   | Regenerate the content field reference and JSON Schemas     |
+| `npm run rsvp:replies`   | Summarise replies: `npm run rsvp:replies -- zara-and-rayan` |
 | `npm run test:e2e`       | Build, then run the browser tests (see Quality checks)      |
 
 ## How the website engine works
@@ -43,12 +44,14 @@ src/
 ├── content/                  Wedding content: what the couple tells us
 │   ├── schema.ts             The content contract (Zod), with TypeScript types
 │   ├── samples/              Fictional sample weddings
-│   ├── repository.ts         Where content is loaded from (a database later)
+│   ├── repository.ts         Reads published sites from the database (cached)
 │   └── derive.ts             Shared read-only views: events in order, date range…
 ├── rsvp/                     Guest lists, invitation codes and replies (private)
 │   ├── schema.ts             Guest list and reply contracts
 │   ├── samples/              Fictional guest lists
-│   ├── guest-lists.ts        Where guest lists are loaded from (server only)
+│   ├── guest-lists.ts        Guest lists from the database (server only)
+│   ├── replies.ts            Saved replies; a household's latest is its answer
+│   ├── attempts.ts           Limits how many wrong codes a client can try
 │   ├── actions.ts            Server Actions: find an invitation, send a reply
 │   └── useRsvp.ts            The RSVP flow without presentation, for any template
 ├── templates/                Designs: how content is presented
@@ -58,6 +61,7 @@ src/
 ├── app/
 │   ├── page.tsx              ShaadiVerse home (lists sample sites for now)
 │   └── w/[slug]/page.tsx     The engine: load content by slug, render its template
+├── db/                       Local SQLite database: connection, migrations, samples
 ├── components/brand/         ShaadiVerse brand mark and "Made with ShaadiVerse"
 └── lib/                      Platform utilities (fonts, time-zone-aware dates)
 docs/                         Guides, and the generated content reference
@@ -75,7 +79,18 @@ tests/e2e/                    Browser tests: accessibility, layout, RSVP, galler
 
 - **RSVP** works with per-household invitation codes: each household sees only the events
   it is invited to, up to its guest limit, and the guest list never reaches the browser.
-  Try the sample links on the home page, such as `/w/zara-and-rayan?invite=K7M2QD`.
+  Replies are saved; a household that comes back sees its answers and can change them.
+  After ten codes that match nothing, a device waits 15 minutes, so codes can't be
+  guessed. Try the sample links on the home page, such as
+  `/w/zara-and-rayan?invite=K7M2QD`, then `npm run rsvp:replies -- zara-and-rayan`.
+
+## Local data
+
+Everything is stored in one SQLite file, `.data/shaadiverse.sqlite`, created on first run
+(the folder is ignored by git). The sample weddings and guest lists are copied in from
+`src/content/samples` and `src/rsvp/samples` each time the app starts. To start afresh,
+stop the server and delete the `.data` folder. Set `SHAADIVERSE_DATA_DIR` to keep the data
+somewhere else; the browser tests use `.data/e2e`, so they never touch your own replies.
 
 ## Documentation
 
@@ -132,9 +147,10 @@ browser with `npx playwright install chromium`.
   visible.
 - **Mobile layout:** no sideways scrolling from 320 px phones to 1920 px screens, including
   200% and 400% zoom; the couple's names never break mid-word; Urdu renders in Nastaliq.
-- **RSVP:** code entry and errors, unanswered events, guest limits, confirmation, personal
-  links, codes scoped to their own wedding, and slow connections (a code typed or sent
-  before the page's JavaScript has loaded still works).
+- **RSVP:** code entry and errors, unanswered events, guest limits, confirmation, saved
+  replies shown again on return, the limit on wrong codes, personal links, codes scoped
+  to their own wedding, and slow connections (a code typed or sent before the page's
+  JavaScript has loaded still works).
 - **Gallery:** the viewer's keys, buttons, swipe, closing and focus return.
 
 Checked by hand in Batch 3 and worth repeating before launch: a screen reader pass
@@ -145,9 +161,8 @@ matters; test with real guests' phones and assistive technology before launch.
 
 ## Known limitations
 
-- RSVP replies are validated but not saved (see above).
-- Invitation lookups are not rate-limited yet; add this before going live so codes
-  cannot be guessed by brute force.
+- Data lives in a local SQLite file. Hosting will need a hosted database, and the limit
+  on wrong codes relies on the host's proxy reporting each visitor's address.
 - The first request for a particular unknown wedding address streams with HTTP status 200
   (Cache Components renders it on demand); it shows the not-found page with `noindex`, and
   every later request for it returns 404. Request-time routing, which comes with custom

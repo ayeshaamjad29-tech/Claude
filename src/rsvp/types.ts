@@ -24,7 +24,18 @@ export interface RsvpReply {
   message?: string;
 }
 
-export type LookupResult =
-  { ok: true; invitation: InvitationView } | { ok: false; error: string };
+/** A reply as stored: what the household sent, and when (ISO 8601). */
+export interface StoredReply extends RsvpReply {
+  submittedAt: string;
+}
 
-export type SendResult = { ok: true } | { ok: false; error: string };
+export type LookupResult =
+  | {
+      ok: true;
+      invitation: InvitationView;
+      /** The household's current reply, so they can review or change it. */
+      reply: StoredReply | null;
+    }
+  | { ok: false; error: string };
+
+export type SendResult = { ok: true; reply: StoredReply } | { ok: false; error: string };

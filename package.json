@@ -2,6 +2,9 @@
   "name": "shaadiverse",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -13,6 +16,7 @@
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run docs:content -- --check",
     "images:samples": "node scripts/generate-sample-images.mjs",
     "docs:content": "tsx scripts/generate-content-docs.mts",
+    "rsvp:replies": "tsx scripts/rsvp-replies.mts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -20,19 +24,19 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.63.0",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^22.20.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "prettier": "^3.10.2",
-    "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5"

@@ -29,7 +29,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npm run build && npm run start -- --port ${port}`,
+    // A database of its own, emptied first, so tests start from the samples
+    // alone and never touch the one you use with npm run dev.
+    command: `node -e "require('fs').rmSync('.data/e2e',{recursive:true,force:true})" && npm run build && npm run start -- --port ${port}`,
+    env: { SHAADIVERSE_DATA_DIR: ".data/e2e" },
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,

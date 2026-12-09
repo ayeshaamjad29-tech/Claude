@@ -25,11 +25,16 @@ export const test = base.extend<{ expectedErrors: RegExp[]; browserErrors: strin
 
 export { expect };
 
-/** The fictional sample weddings, with one household from each guest list. */
+/**
+ * The fictional sample weddings. Replies are saved, so tests that need a
+ * household which has never replied use `invite`, which no test replies for;
+ * tests that send a reply use `replier`, and must not assume it is fresh.
+ */
 export const samples = [
   {
     slug: "zara-and-rayan",
     invite: { code: "K7M2QD", household: "Malik family", events: 4, maxGuests: 5 },
+    replier: { code: "T9NX3B", household: "Rayan's Toronto friends", maxGuests: 3 },
     photos: 7,
   },
   {
@@ -40,6 +45,10 @@ export const samples = [
       events: 2,
       maxGuests: 3,
     },
+    replier: { code: "M8QZ2C", household: "Ms. Iqra Hussain", maxGuests: 1 },
     photos: 4,
   },
 ] as const;
+
+/** The send button reads Send changes once a household has replied before. */
+export const SEND = /^Send (RSVP|changes)$/;

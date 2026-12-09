@@ -22,6 +22,11 @@ const textButton =
   "underline decoration-jh-gold-ink/50 underline-offset-4 hover:decoration-jh-gold-ink";
 
 const list = new Intl.ListFormat("en-GB", { style: "long", type: "conjunction" });
+const replyDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
 const guestsLabel = (n: number) => `${n} ${n === 1 ? "guest" : "guests"}`;
 
 const subscribeToNothing = () => () => {};
@@ -153,7 +158,9 @@ export function RsvpForm({
         </Urdu>
         {heading(`Shukriya, ${invitation.household}`)}
         <p className="mt-3 text-lg text-jh-on-night-muted">
-          Your RSVP has been sent to {coupleNames}.
+          {rsvp.sentAsUpdate
+            ? `Your changes have been sent to ${coupleNames}.`
+            : `Your RSVP has been sent to ${coupleNames}.`}
         </p>
         <dl className="mt-8 divide-y divide-jh-gold/20 border-y border-jh-gold/20">
           {invited.map((event) => {
@@ -199,6 +206,12 @@ export function RsvpForm({
           Not your invitation? Enter a different code
         </button>
       </p>
+      {rsvp.savedReply ? (
+        <p className="mt-4 rounded-2xl border border-jh-gold-ink/30 bg-white/60 px-5 py-4 text-lg leading-relaxed">
+          You replied on {replyDate.format(new Date(rsvp.savedReply.submittedAt))}. Your
+          answers are below: change anything, then send again.
+        </p>
+      ) : null}
 
       <div className="mt-10 space-y-5">
         {invited.map((event) => {
@@ -349,7 +362,7 @@ export function RsvpForm({
         </p>
       ) : null}
       <button type="submit" disabled={rsvp.pending} className={`${primaryButton} mt-8`}>
-        {rsvp.pending ? "Sending…" : "Send RSVP"}
+        {rsvp.pending ? "Sending…" : rsvp.savedReply ? "Send changes" : "Send RSVP"}
       </button>
     </form>
   );

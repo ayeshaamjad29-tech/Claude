@@ -9,6 +9,13 @@ import { getTemplate } from "@/templates/registry";
  * template they chose. This route knows nothing about any particular design.
  */
 
+/*
+ * Every published site is fully pre-rendered. A link to an address that isn't
+ * pre-rendered waits for the whole page rather than showing a shell first, so
+ * a wedding page never flashes a placeholder; that is a deliberate block.
+ */
+export const instant = false;
+
 export async function generateStaticParams() {
   const sites = await listWeddingSites();
   return sites.map((site) => ({ slug: site.slug }));

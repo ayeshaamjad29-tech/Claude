@@ -9,7 +9,8 @@ content, see the [content guide](content-guide.md).
 
 A wedding website is **content** (a validated `WeddingSite` document: names, events,
 photos, RSVP settings) plus a **design** (a template id and a palette). The engine looks
-up the content by its address, validates it, and hands it to the chosen template, which
+up the content by its address in the database, validates it, and hands it to the chosen
+template, which
 renders the whole site from that document alone. Nothing about a particular couple ever
 lives in template code, and nothing about presentation lives in content. That separation
 is what lets a self-service builder, and later an AI builder, create any number of sites
@@ -20,32 +21,34 @@ without code changes.
  /w/[slug]  │ content/repository.ts    │        │ templates/registry.ts        │
  ─────────▶ │ getWeddingSite(slug)     │──────▶ │ getTemplate(design.template) │──▶ HTML
             │ validates with schema.ts │  site  │ render({ site })             │
-            └──────────────────────────┘        └─────────────────────────────┘
-                                                          │ RSVP form (browser)
-            ┌──────────────────────────┐   Server Actions  ▼
-            │ rsvp/guest-lists.ts      │ ◀──────── lookupInvitation / sendRsvp
-            │ (server only)            │
+            └────────────┬─────────────┘        └─────────────────────────────┘
+                         │                                │ RSVP form (browser)
+            ┌────────────▼─────────────┐   Server Actions  ▼
+            │ db/ (SQLite in .data/)   │ ◀──── rsvp/: lookupInvitation / sendRsvp
+            │ sites, invitations,      │       (guest lists, replies, attempt limits;
+            │ replies, code attempts   │        server only)
             └──────────────────────────┘
 ```
 
 ## Where things live
 
-| Path                        | What it is                                                                                                                        |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `src/content/schema.ts`     | The content contract (Zod). Also the source of every field's label and help text.                                                 |
-| `src/content/repository.ts` | Where content comes from. The only file that changes when content moves to a database.                                            |
-| `src/content/derive.ts`     | Read-only views every template needs: events in order, the couple's names, the date range, the countdown event.                   |
-| `src/content/samples/`      | Fictional sample weddings.                                                                                                        |
-| `src/rsvp/`                 | Guest lists and replies: schema, samples, server-only loading, Server Actions, and `useRsvp`, the RSVP flow without presentation. |
-| `src/templates/ids.ts`      | Every template id and its palette ids. Content may only name these.                                                               |
-| `src/templates/registry.ts` | The template catalogue: name, description and palettes for the template picker, and the component that renders.                   |
-| `src/templates/jharokha/`   | The first template. `theme.css` holds its tokens and palettes; `components/` its sections.                                        |
-| `src/app/w/[slug]/page.tsx` | The engine route: load content, set metadata, render the template. Knows nothing about any design.                                |
-| `src/app/page.tsx`          | The ShaadiVerse home. During development it lists the samples and their invitation links.                                         |
-| `src/lib/`                  | Platform helpers: time-zone-aware date formatting, map links, brand fonts.                                                        |
-| `scripts/`                  | Placeholder image generator and the content reference generator.                                                                  |
-| `tests/e2e/`                | Browser tests: accessibility, layout, RSVP and gallery (Playwright with axe).                                                     |
-| `docs/reference/`           | Generated: the content field reference and JSON Schemas. Never edit by hand.                                                      |
+| Path                        | What it is                                                                                                             |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `src/content/schema.ts`     | The content contract (Zod). Also the source of every field's label and help text.                                      |
+| `src/content/repository.ts` | Reads published sites from the database, cached so wedding pages stay static.                                          |
+| `src/content/derive.ts`     | Read-only views every template needs: events in order, the couple's names, the date range, the countdown event.        |
+| `src/content/samples/`      | Fictional sample weddings.                                                                                             |
+| `src/rsvp/`                 | Guest lists and replies: schema, samples, server-only reads and writes, attempt limits, Server Actions, and `useRsvp`. |
+| `src/db/`                   | The local SQLite database: connection, migrations, and the seeding of sample weddings and guest lists.                 |
+| `src/templates/ids.ts`      | Every template id and its palette ids. Content may only name these.                                                    |
+| `src/templates/registry.ts` | The template catalogue: name, description and palettes for the template picker, and the component that renders.        |
+| `src/templates/jharokha/`   | The first template. `theme.css` holds its tokens and palettes; `components/` its sections.                             |
+| `src/app/w/[slug]/page.tsx` | The engine route: load content, set metadata, render the template. Knows nothing about any design.                     |
+| `src/app/page.tsx`          | The ShaadiVerse home. During development it lists the samples and their invitation links.                              |
+| `src/lib/`                  | Platform helpers: time-zone-aware date formatting, map links, brand fonts.                                             |
+| `scripts/`                  | Placeholder image generator, content reference generator, and the RSVP replies summary.                                |
+| `tests/e2e/`                | Browser tests: accessibility, layout, RSVP and gallery (Playwright with axe).                                          |
+| `docs/reference/`           | Generated: the content field reference and JSON Schemas. Never edit by hand.                                           |
 
 ## Rules that keep the engine reusable
 
@@ -59,9 +62,12 @@ without code changes.
 3. **Times are unambiguous.** Every time is stored with its UTC offset and shown in the
    wedding's `timeZone` with `Intl` (see `src/lib/datetime.ts`). Never format with the
    server's or the guest's local time zone: a guest in Toronto must still see Lahore time.
-4. **Guest data stays on the server.** `src/rsvp/guest-lists.ts` starts with
-   `import "server-only"`. The browser only ever receives the one invitation matching a
-   code, and the server re-checks every reply against it.
+4. **Guest data stays on the server.** Everything in `src/db/` and the RSVP data modules
+   starts with `import "server-only"`. The browser only ever receives the one invitation
+   matching a code (and that household's own earlier reply), the server re-checks every
+   reply against it, and codes that match nothing count towards a limit
+   (`src/rsvp/attempts.ts`: 10 misses in 15 minutes per wedding and client, with the
+   client's address stored only as a hash).
 5. **Pages stay static.** Wedding pages are pre-rendered at build time. Anything that
    depends on the visitor (the countdown, the `?invite=` code) is read in the browser
    after hydration. Don't use `useSearchParams` on these pages: it makes React replace the
@@ -80,7 +86,8 @@ without code changes.
 1. Copy `src/content/samples/mahnoor-and-hamza.ts` (the shorter sample) and edit it.
    Your editor checks its shape as you type, thanks to
    `satisfies WeddingSiteInput`.
-2. Add it to the `sources` list in `src/content/repository.ts`.
+2. Add it to `sampleSites` in `src/db/seed.ts`. Samples are copied into the database
+   when the app starts, and again whenever a sample file changes during `npm run dev`.
 3. Put its photos in `public/samples/<slug>/`, or generate placeholders by adding scenes to
    `scripts/generate-sample-images.mjs` and running `npm run images:samples`.
 4. Optionally add a guest list (below).
@@ -93,7 +100,7 @@ without code changes.
 1. Create `src/rsvp/samples/<slug>.ts` exporting a `GuestListInput`: the site's slug and one
    invitation per household (code, how they are addressed, side, optional guest limit,
    the ids of the events they are invited to).
-2. Add it to `sources` in `src/rsvp/guest-lists.ts`.
+2. Add it to `sampleGuestLists` in `src/db/seed.ts`.
 3. Codes are six characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789` and unique within a
    wedding. Loading fails loudly if a code repeats or an invitation names an unknown
    event.
@@ -147,9 +154,9 @@ Each household's personal link is `/w/<slug>?invite=<CODE>`.
 
 | Future piece                  | Where it connects                                                                                                                         |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Database for content          | Replace the bundled samples in `src/content/repository.ts`; keep the same functions and validation.                                       |
-| Saved RSVP replies            | `sendRsvp` in `src/rsvp/actions.ts` (currently logs `[rsvp]` lines), and guest lists in `src/rsvp/guest-lists.ts`.                        |
-| Rate limiting                 | Around `lookupInvitation` and `sendRsvp`, keyed by site and client, before launch.                                                        |
+| Hosted database               | Replace `src/db/` and the SQL in the repositories (`src/content/repository.ts`, `src/rsvp/*.ts`); keep their functions and validation.    |
+| Couple's guest dashboard      | `getGuestList` and `currentReplies` in `src/rsvp/`; until then, `npm run rsvp:replies -- <slug>`.                                         |
+| Hosting behind a proxy        | `clientKey` in `src/rsvp/attempts.ts` trusts the last `X-Forwarded-For` entry; make sure the host's proxy sets it.                        |
 | Self-service builder form     | Generate fields from the schema's `title` and `description`, or from `docs/reference/wedding-site.schema.json`; validate with the schema. |
 | AI builder                    | Give the model the JSON Schema and the registry's template descriptions; validate its output with `weddingSiteSchema`.                    |
 | Paid publishing               | The `status` field: `preview` is shareable but not indexed; `published` is live and indexable.                                            |
@@ -167,6 +174,14 @@ matter here:
 - **Route types** such as `PageProps<"/w/[slug]">` are generated by `next typegen`, which
   `npm run typecheck` runs first.
 - `params` is a `Promise`; await it.
+- **Database reads and caching.** `node:sqlite` is synchronous, so Next.js can't tell a
+  query from a constant. Reads that should be part of a static page use `'use cache'`
+  with `cacheTag` (see `src/content/repository.ts`); after changing that data, call
+  `updateTag` from the Server Action. Reads that must be fresh on every request call
+  `await io()` from `next/cache` first and sit inside `<Suspense>`.
+- Node prints `ExperimentalWarning: SQLite is an experimental feature` once per process.
+  It is expected: the API is stable enough for local development, and production will
+  use a hosted database.
 - `next/image` uses `preload` and `fetchPriority="high"` for the hero instead of the
   deprecated `priority`.
 - Server Actions called from event handlers run inside `startTransition`, and React runs
@@ -180,3 +195,4 @@ matter here:
 | `npm run build`        | Production build; validates every sample wedding and guest list.                                     |
 | `npm run test:e2e`     | Builds, starts on port 3100 and runs the browser tests as a phone and a desktop.                     |
 | `npm run docs:content` | Regenerates `docs/reference/` from the schemas.                                                      |
+| `npm run rsvp:replies` | Summarises a wedding's replies from the local database: `npm run rsvp:replies -- zara-and-rayan`.    |

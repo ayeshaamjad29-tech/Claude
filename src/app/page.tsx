@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ShaadiVerseMark } from "@/components/brand/ShaadiVerseMark";
 import { celebrationDates, coupleNames } from "@/content/derive";
 import { listWeddingSites } from "@/content/repository";
+import { invitationPath } from "@/rsvp/codes";
+import { getGuestList } from "@/rsvp/guest-lists";
 import { getTemplate } from "@/templates/registry";
 
 /**
@@ -10,6 +12,10 @@ import { getTemplate } from "@/templates/registry";
  */
 export default async function Home() {
   const sites = await listWeddingSites();
+  const guestLists = await Promise.all(sites.map((site) => getGuestList(site.slug)));
+  const invitations = sites.flatMap((site, index) =>
+    (guestLists[index]?.invitations ?? []).map((invitation) => ({ site, invitation })),
+  );
 
   return (
     <main className="min-h-dvh bg-sv-indigo text-sv-pearl">
@@ -50,6 +56,32 @@ export default async function Home() {
             ))}
           </ul>
         </section>
+
+        {invitations.length > 0 ? (
+          <section aria-labelledby="invitations" className="mt-14">
+            <h2 id="invitations" className="text-base text-sv-pearl/70">
+              Reply as a sample guest. Each link opens the RSVP for one household.
+            </h2>
+            <ul className="mt-4 divide-y divide-white/10 border-y border-white/10">
+              {invitations.map(({ site, invitation }) => (
+                <li key={invitation.code}>
+                  <Link
+                    href={invitationPath(site.slug, invitation.code)}
+                    className="group flex items-baseline justify-between gap-6 py-4"
+                  >
+                    <span className="group-hover:text-sv-gold">
+                      {invitation.household}
+                    </span>
+                    <span className="text-sm text-sv-pearl/70">
+                      <span className="sr-only">Code </span>
+                      {invitation.code}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
       </div>
     </main>
   );

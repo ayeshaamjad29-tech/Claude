@@ -30,3 +30,28 @@ export function celebrationDates(site: WeddingSite) {
   const last = events[events.length - 1];
   return formatDateRange(first.startsAt, last.startsAt, site.timeZone);
 }
+
+const numberWords = [
+  "zero",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+];
+
+/** "four", or "12" beyond ten. */
+export function countInWords(n: number) {
+  return numberWords[n] ?? String(n);
+}
+
+/** How many distinct calendar days the celebrations start on, in the wedding's time zone. */
+export function celebrationDayCount(site: WeddingSite) {
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: site.timeZone });
+  return new Set(site.events.map((event) => day.format(new Date(event.startsAt)))).size;
+}

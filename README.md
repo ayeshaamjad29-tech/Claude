@@ -40,6 +40,12 @@ src/
 │   ├── samples/              Fictional sample weddings
 │   ├── repository.ts         Where content is loaded from (a database later)
 │   └── derive.ts             Shared read-only views: events in order, date range…
+├── rsvp/                     Guest lists, invitation codes and replies (private)
+│   ├── schema.ts             Guest list and reply contracts
+│   ├── samples/              Fictional guest lists
+│   ├── guest-lists.ts        Where guest lists are loaded from (server only)
+│   ├── actions.ts            Server Actions: find an invitation, send a reply
+│   └── useRsvp.ts            The RSVP flow without presentation, for any template
 ├── templates/                Designs: how content is presented
 │   ├── ids.ts                Every template id content may refer to
 │   ├── registry.ts           Template catalogue: name, description, palettes
@@ -59,12 +65,28 @@ src/
 - **Times** are stored with their UTC offset and always shown in the wedding's time zone,
   so overseas guests see Pakistan time.
 
+### RSVP and invitation codes
+
+Each household on the guest list gets a six-character code (no look-alike characters such
+as 0/O or 1/I), a guest limit, and the events it is invited to, so a family-only Nikkah
+can be left off some invitations.
+
+- Guests reply with their code, or open a personalised link such as
+  `/w/zara-and-rayan?invite=K7M2QD` that is ready to share on WhatsApp. The ShaadiVerse
+  home page lists the sample links.
+- The guest list never reaches the browser. Looking up a code returns only that
+  household's invitation, and every reply is checked again on the server against it.
+- Replies are not stored yet. Until the database arrives they are printed in the server
+  log as `[rsvp] …` lines.
+
 ### Add a sample wedding
 
 1. Copy `src/content/samples/zara-and-rayan.ts` and edit the content.
 2. Add it to the `sources` list in `src/content/repository.ts`.
 3. Put its photos in `public/samples/<slug>/`.
-4. Visit `/w/<slug>`.
+4. Optionally, add a guest list in `src/rsvp/samples/` and register it in
+   `src/rsvp/guest-lists.ts`.
+5. Visit `/w/<slug>`.
 
 ### Add a template
 
@@ -88,6 +110,10 @@ façade.
 - **Cultural details:** optional Bismillah, bilingual headings, parents' names as on a
   card, scalloped _jhalar_ (shamiana valance) between sections, a faint jaali lattice, and
   the footer's "آپ کی آمد کے منتظر".
+- **Event moods:** each event is a full-width band in its traditional colours: henna
+  green and marigold for the Mehndi, ivory for the Nikkah, red and gold for the Baraat,
+  dusk blue for the Walima. The band is chosen by the event's `kind`, so content never
+  carries colours of its own, apart from the dress-code swatches.
 
 ## Placeholder imagery
 
@@ -98,6 +124,9 @@ updating the sample's content file.
 
 ## Known limitations
 
+- RSVP replies are validated but not saved (see above).
+- Invitation lookups are not rate-limited yet; add this before going live so codes
+  cannot be guessed by brute force.
 - Unknown wedding addresses show the not-found page with `noindex`, but with HTTP status
   200: with Cache Components the page shell streams before the lookup runs. A true 404
   will come from request-time routing when custom domains are added.
@@ -107,9 +136,9 @@ updating the sample's content file.
 - [x] Project foundation: Next.js 16, TypeScript, Tailwind CSS 4
 - [x] Content engine: schema, fictional sample wedding, template registry, `/w/[slug]`
 - [x] Jharokha: hero with names and photo, countdown, story, ShaadiVerse branding
-- [ ] Events programme: dates, times, venues, map links, dress codes
-- [ ] RSVP interface
-- [ ] Photo gallery
+- [x] Events programme: dates, times, venues, map links, dress codes
+- [x] RSVP with family invitation codes and personalised links
+- [x] Photo gallery with a full-screen viewer
 - [ ] Second sample wedding to prove the engine
 - [ ] Mobile and accessibility QA
 - [ ] Developer documentation pass

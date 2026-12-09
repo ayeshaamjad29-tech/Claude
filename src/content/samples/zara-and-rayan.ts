@@ -85,7 +85,7 @@ export const zaraAndRayan = {
       urduName: "مہندی",
       startsAt: "2027-02-25T19:30:00+05:00",
       endsAt: "2027-02-26T00:30:00+05:00",
-      hostedBy: "The Siddiqui family",
+      hostedBy: "the Siddiqui family",
       description:
         "Dholak, dancing and henna under the lights. Both families take the floor, and the dance-off is not optional.",
       venue: {
@@ -93,7 +93,7 @@ export const zaraAndRayan = {
         address: "14-B Main Boulevard, Gulberg III",
         city: "Lahore",
         coordinates: { lat: 31.5104, lng: 74.3446 },
-        directions: "Parking at the rear gate on Street 9. Valet from 7 p.m.",
+        directions: "Parking at the rear gate on Street 9. Valet from 7 PM.",
       },
       dressCode: {
         summary: "Haldi yellows, mehndi greens and marigold",
@@ -106,7 +106,7 @@ export const zaraAndRayan = {
           { name: "Rani pink", hex: "#D6336C" },
         ],
       },
-      notes: ["Henna artists are on hand from 8 p.m."],
+      notes: ["Henna artists are on hand from 8 PM."],
     },
     {
       id: "nikkah",
@@ -115,7 +115,7 @@ export const zaraAndRayan = {
       urduName: "نکاح",
       startsAt: "2027-02-26T15:30:00+05:00",
       endsAt: "2027-02-26T18:00:00+05:00",
-      hostedBy: "The Siddiqui family",
+      hostedBy: "the Siddiqui family",
       description: "The Nikkah ceremony, followed by hi-tea in the garden.",
       venue: {
         name: "The Siddiqui residence",
@@ -142,7 +142,7 @@ export const zaraAndRayan = {
       urduName: "بارات",
       startsAt: "2027-02-27T20:00:00+05:00",
       endsAt: "2027-02-28T00:00:00+05:00",
-      hostedBy: "The Siddiqui family",
+      hostedBy: "the Siddiqui family",
       description:
         "The Baraat arrives to dhol at 8. Dinner follows, and the Rukhsati closes the evening.",
       venue: {
@@ -162,7 +162,7 @@ export const zaraAndRayan = {
           { name: "Emerald", hex: "#1F5C4A" },
         ],
       },
-      notes: ["Rukhsati at around 11:30 p.m."],
+      notes: ["Rukhsati at around 11:30 PM."],
     },
     {
       id: "walima",
@@ -203,6 +203,60 @@ export const zaraAndRayan = {
       whatsapp: "+920000000000",
     },
     note: "Please reply for each event you will attend, so we can plan seating and dinner.",
+  },
+
+  gallery: {
+    photos: [
+      {
+        src: "/samples/zara-and-rayan/gallery/mehndi.jpg",
+        alt: "A henna mandala of petals and dots drawn on the palm of a hand",
+        width: 1200,
+        height: 1500,
+        caption: "Trying out the mehndi design",
+      },
+      {
+        src: "/samples/zara-and-rayan/gallery/marigolds.jpg",
+        alt: "Strings of orange and yellow marigolds with red roses, hanging against green leaves",
+        width: 1200,
+        height: 1800,
+        caption: "Genda garlands for the Mehndi",
+      },
+      {
+        src: "/samples/zara-and-rayan/gallery/lahore.jpg",
+        alt: "A crescent moon over the domes and minarets of a Mughal mosque at dusk",
+        width: 1800,
+        height: 1200,
+        caption: "Lahore, where it all comes together",
+      },
+      {
+        src: "/samples/zara-and-rayan/gallery/gajra.jpg",
+        alt: "Strands of white jasmine buds laid in waves on maroon velvet",
+        width: 1200,
+        height: 1500,
+        caption: "Motia gajras for the Nikkah",
+      },
+      {
+        src: "/samples/zara-and-rayan/gallery/diyas.jpg",
+        alt: "Rows of lit clay diyas glowing on stone steps at night",
+        width: 1800,
+        height: 1200,
+        caption: "Diyas along the haveli steps",
+      },
+      {
+        src: "/samples/zara-and-rayan/gallery/petals.jpg",
+        alt: "Red rose petals scattered across ivory silk",
+        width: 1800,
+        height: 1200,
+        caption: "Rose petals for the Baraat",
+      },
+      {
+        src: "/samples/zara-and-rayan/gallery/jaali.jpg",
+        alt: "Star-shaped patches of sunlight falling through a carved stone screen onto a sandstone wall",
+        width: 1400,
+        height: 1400,
+        caption: "Afternoon light through the jaali",
+      },
+    ],
   },
 
   closing: {

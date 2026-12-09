@@ -5,10 +5,10 @@ import { Jhalar } from "./Jhalar";
 import { Urdu } from "./Urdu";
 
 /** Closes like a shaadi card, with the family's "awaiting your arrival". */
-export function Footer({ site }: { site: WeddingSite }) {
+export function Footer({ site, hangFrom }: { site: WeddingSite; hangFrom: string }) {
   return (
     <footer className="relative bg-jh-night text-jh-on-night">
-      <Jhalar fill="var(--jh-paper)" bead="var(--jh-gold)" />
+      <Jhalar fill={hangFrom} bead="var(--jh-gold)" />
 
       <div className="mx-auto max-w-3xl px-5 pt-24 pb-8 text-center">
         {site.closing ? (

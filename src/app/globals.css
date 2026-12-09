@@ -31,6 +31,12 @@
     @apply bg-sv-pearl text-sv-ink font-sans antialiased;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   :focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 3px;

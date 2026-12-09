@@ -102,6 +102,7 @@ export const weddingEventSchema = z.object({
   urduName: urduText.optional(),
   startsAt: isoDateTime,
   endsAt: isoDateTime.optional(),
+  /** Written to follow "Hosted by", e.g. "the Siddiqui family". */
   hostedBy: text.optional(),
   description: text.optional(),
   venue: venueSchema,

@@ -176,3 +176,73 @@
     }
   }
 }
+
+/*
+ * Event moods. Each function keeps its traditional colours: henna green and
+ * marigold for the Mehndi, ivory for the Nikkah, red and gold for the Baraat,
+ * dusk blue and champagne for the Walima. Chosen by the event's kind.
+ */
+.jharokha {
+  --jh-mood-dholki: #8a1c4c;
+  --jh-mood-mayun: #e7b322;
+  --jh-mood-mehndi: #3d4a1c;
+  --jh-mood-nikkah: #f3ecdc;
+  --jh-mood-baraat: #7a1427;
+  --jh-mood-rukhsati: #7a1427;
+  --jh-mood-walima: #26344a;
+  --jh-mood-reception: #26344a;
+  --jh-mood-other: var(--jh-night);
+}
+
+.jh-mood {
+  --mood-ground: var(--jh-mood-other);
+  --mood-text: var(--jh-on-night);
+  --mood-muted: var(--jh-on-night-muted);
+  --mood-accent: var(--jh-gold);
+  --mood-rule: color-mix(in srgb, var(--mood-text) 22%, transparent);
+  --mood-wash: color-mix(in srgb, var(--mood-text) 10%, transparent);
+}
+
+.jh-mood[data-kind="dholki"] {
+  --mood-ground: var(--jh-mood-dholki);
+  --mood-text: #fff0f5;
+  --mood-muted: #f0c6d6;
+  --mood-accent: #f6c35b;
+}
+
+.jh-mood[data-kind="mayun"] {
+  --mood-ground: var(--jh-mood-mayun);
+  --mood-text: #2b1e05;
+  --mood-muted: #4f3b0e;
+  --mood-accent: #7a2e0e;
+}
+
+.jh-mood[data-kind="mehndi"] {
+  --mood-ground: var(--jh-mood-mehndi);
+  --mood-text: #fbf3df;
+  --mood-muted: #dcd6b6;
+  --mood-accent: #f2a93b;
+}
+
+.jh-mood[data-kind="nikkah"] {
+  --mood-ground: var(--jh-mood-nikkah);
+  --mood-text: #2c2216;
+  --mood-muted: #65553f;
+  --mood-accent: #8a6420;
+}
+
+.jh-mood[data-kind="baraat"],
+.jh-mood[data-kind="rukhsati"] {
+  --mood-ground: var(--jh-mood-baraat);
+  --mood-text: #fceee8;
+  --mood-muted: #ebc7c0;
+  --mood-accent: #e4c077;
+}
+
+.jh-mood[data-kind="walima"],
+.jh-mood[data-kind="reception"] {
+  --mood-ground: var(--jh-mood-walima);
+  --mood-text: #f3f1ec;
+  --mood-muted: #c8cfda;
+  --mood-accent: #dccba6;
+}

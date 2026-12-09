@@ -16,7 +16,10 @@ export function Hero({ site }: { site: WeddingSite }) {
   const hasUrduNames = Boolean(first.urduName && second.urduName);
 
   return (
-    <header className="relative isolate overflow-hidden bg-jh-night pb-16 text-jh-on-night sm:pb-20">
+    <header
+      id="jh-hero"
+      className="relative isolate overflow-hidden bg-jh-night pb-16 text-jh-on-night sm:pb-20"
+    >
       <div
         aria-hidden
         className="jh-jaali absolute inset-0 -z-10 opacity-[0.13] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_45%,black,transparent)]"

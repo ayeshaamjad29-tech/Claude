@@ -23,14 +23,15 @@ npm run dev
   - http://localhost:3000/w/mahnoor-and-hamza: Karachi, Nikkah and Walima only, no story,
     Firozi palette
 
-| Script                   | What it does                                           |
-| ------------------------ | ------------------------------------------------------ |
-| `npm run dev`            | Development server with hot reload                     |
-| `npm run build`          | Production build (also validates every sample wedding) |
-| `npm run check`          | Type check, lint and formatting check                  |
-| `npm run format`         | Format all files with Prettier                         |
-| `npm run images:samples` | Regenerate the placeholder photos for the sample sites |
-| `npm run test:e2e`       | Build, then run the browser tests (see Quality checks) |
+| Script                   | What it does                                                |
+| ------------------------ | ----------------------------------------------------------- |
+| `npm run dev`            | Development server with hot reload                          |
+| `npm run build`          | Production build (also validates every sample wedding)      |
+| `npm run check`          | Types, lint, formatting, and that docs/reference is current |
+| `npm run format`         | Format all files with Prettier                              |
+| `npm run images:samples` | Regenerate the placeholder photos for the sample sites      |
+| `npm run docs:content`   | Regenerate the content field reference and JSON Schemas     |
+| `npm run test:e2e`       | Build, then run the browser tests (see Quality checks)      |
 
 ## How the website engine works
 
@@ -59,6 +60,9 @@ src/
 │   └── w/[slug]/page.tsx     The engine: load content by slug, render its template
 ├── components/brand/         ShaadiVerse brand mark and "Made with ShaadiVerse"
 └── lib/                      Platform utilities (fonts, time-zone-aware dates)
+docs/                         Guides, and the generated content reference
+scripts/                      Placeholder images; content reference generator
+tests/e2e/                    Browser tests: accessibility, layout, RSVP, gallery
 ```
 
 - **Content** is plain data matching `weddingSiteSchema`. It is validated on load, so a
@@ -69,35 +73,20 @@ src/
 - **Times** are stored with their UTC offset and always shown in the wedding's time zone,
   so overseas guests see Pakistan time.
 
-### RSVP and invitation codes
+- **RSVP** works with per-household invitation codes: each household sees only the events
+  it is invited to, up to its guest limit, and the guest list never reaches the browser.
+  Try the sample links on the home page, such as `/w/zara-and-rayan?invite=K7M2QD`.
 
-Each household on the guest list gets a six-character code (no look-alike characters such
-as 0/O or 1/I), a guest limit, and the events it is invited to, so a family-only Nikkah
-can be left off some invitations.
+## Documentation
 
-- Guests reply with their code, or open a personalised link such as
-  `/w/zara-and-rayan?invite=K7M2QD` that is ready to share on WhatsApp. The ShaadiVerse
-  home page lists the sample links.
-- The guest list never reaches the browser. Looking up a code returns only that
-  household's invitation, and every reply is checked again on the server against it.
-- Replies are not stored yet. Until the database arrives they are printed in the server
-  log as `[rsvp] …` lines.
-
-### Add a sample wedding
-
-1. Copy `src/content/samples/zara-and-rayan.ts` and edit the content.
-2. Add it to the `sources` list in `src/content/repository.ts`.
-3. Put its photos in `public/samples/<slug>/`.
-4. Optionally, add a guest list in `src/rsvp/samples/` and register it in
-   `src/rsvp/guest-lists.ts`.
-5. Visit `/w/<slug>`.
-
-### Add a template
-
-1. Add the id to `src/templates/ids.ts`.
-2. Create `src/templates/<id>/` with a component that takes `TemplateProps`.
-3. Register it in `src/templates/registry.ts` and import its `theme.css` in
-   `src/app/globals.css`.
+- [Developer guide](docs/developer-guide.md): architecture, the rules that keep the engine
+  reusable, and recipes for adding a sample wedding, a guest list, a palette, a template
+  or a content field.
+- [Content guide](docs/content-guide.md): how to write a wedding's content well: names,
+  dates and offsets, venues, dress codes, photos, guest lists, and a checklist before
+  sharing a preview.
+- [Content field reference](docs/reference/content-fields.md): every field, generated from
+  the schemas, with [JSON Schemas](docs/reference/) for the builder form and AI builder.
 
 ## Template 1: Jharokha
 
@@ -175,4 +164,4 @@ matters; test with real guests' phones and assistive technology before launch.
 - [x] Photo gallery with a full-screen viewer
 - [x] Second sample wedding to prove the engine
 - [x] Mobile and accessibility QA, with automated browser tests
-- [ ] Developer documentation pass
+- [x] Developer and content guides, with a generated field reference

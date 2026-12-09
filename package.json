@@ -10,8 +10,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run typecheck && npm run lint && npm run format:check",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run docs:content -- --check",
     "images:samples": "node scripts/generate-sample-images.mjs",
+    "docs:content": "tsx scripts/generate-content-docs.mts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -33,6 +34,7 @@
     "prettier": "^3.10.2",
     "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   },
   "description": "ShaadiVerse: AI-first wedding websites for Pakistani and South Asian weddings.",

@@ -1,0 +1,648 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Site id",
+      "description": "An internal identifier, never shown to guests."
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Web address",
+      "description": "The end of the site's address, usually the couple's names: zara-and-rayan gives /w/zara-and-rayan."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "preview", "published"],
+      "title": "Status",
+      "description": "draft while being edited, preview when it can be shared before payment, published once live. Only published sites can appear in search engines."
+    },
+    "timeZone": {
+      "default": "Asia/Karachi",
+      "title": "Time zone",
+      "description": "Where the wedding takes place, as an IANA time zone such as Asia/Karachi or Asia/Dubai. Every time on the site is shown in it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "city": {
+      "type": "string",
+      "minLength": 1,
+      "title": "City",
+      "description": "The main wedding city, shown under the names."
+    },
+    "partners": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "firstName": {
+              "type": "string",
+              "minLength": 1,
+              "title": "First name",
+              "description": "Shown large at the top of the site: the name family and friends use."
+            },
+            "fullName": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Full name",
+              "description": "Shown with the family line, as on a printed card."
+            },
+            "urduName": {
+              "title": "Name in Urdu",
+              "description": "Written in Urdu script and shown under the names. Appears only when both partners have one.",
+              "type": "string",
+              "minLength": 1
+            },
+            "parents": {
+              "title": "Family line",
+              "description": "As on a card, for example: Daughter of Mrs. Nadia & Mr. Imran Siddiqui.",
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": ["firstName", "fullName"],
+          "title": "Partner"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "firstName": {
+              "type": "string",
+              "minLength": 1,
+              "title": "First name",
+              "description": "Shown large at the top of the site: the name family and friends use."
+            },
+            "fullName": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Full name",
+              "description": "Shown with the family line, as on a printed card."
+            },
+            "urduName": {
+              "title": "Name in Urdu",
+              "description": "Written in Urdu script and shown under the names. Appears only when both partners have one.",
+              "type": "string",
+              "minLength": 1
+            },
+            "parents": {
+              "title": "Family line",
+              "description": "As on a card, for example: Daughter of Mrs. Nadia & Mr. Imran Siddiqui.",
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": ["firstName", "fullName"],
+          "title": "Partner"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2,
+      "title": "The couple",
+      "description": "Both partners, in the order their names should appear."
+    },
+    "invitation": {
+      "type": "object",
+      "properties": {
+        "invocation": {
+          "title": "Invocation",
+          "description": "An opening invocation such as the Bismillah. Leave out if the family doesn't use one.",
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Invocation",
+              "description": "In Urdu or Arabic script, such as بسم اللہ الرحمن الرحیم."
+            },
+            "translation": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Translation",
+              "description": "Read to screen-reader users after the invocation."
+            }
+          },
+          "required": ["text", "translation"]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "title": "Invitation message",
+          "description": "One sentence, for example: With the duas of our families, we invite you to celebrate our wedding."
+        }
+      },
+      "required": ["message"],
+      "title": "Invitation",
+      "description": "The opening lines above the names."
+    },
+    "hero": {
+      "type": "object",
+      "properties": {
+        "photo": {
+          "type": "object",
+          "properties": {
+            "src": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Image file",
+              "description": "Where the photo is stored. For now a path under /public, such as /samples/zara-and-rayan/hero.jpg."
+            },
+            "alt": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Description for screen readers",
+              "description": "What the photo shows, in one sentence, for guests who can't see it. For example: Strings of wedding lights over the Siddiqui family home at night."
+            },
+            "width": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991,
+              "title": "Width in pixels",
+              "description": "The image's real width, so the page can reserve space and doesn't jump as the photo loads."
+            },
+            "height": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991,
+              "title": "Height in pixels",
+              "description": "The image's real height."
+            },
+            "focalPoint": {
+              "title": "Focus point",
+              "description": "The part of the photo to keep in view when it is cropped, as percentages from the left and top. Use it to keep faces in frame.",
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "title": "From the left (%)"
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "title": "From the top (%)"
+                }
+              },
+              "required": ["x", "y"]
+            },
+            "caption": {
+              "title": "Caption",
+              "description": "A short line shown with the photo in the gallery viewer.",
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": ["src", "alt", "width", "height"],
+          "title": "Main photo",
+          "description": "Shown in the frame at the top of the site. Portrait works best, at least 1600 × 2000 pixels."
+        }
+      },
+      "required": ["photo"],
+      "title": "Hero"
+    },
+    "countdownEventId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Count down to",
+      "description": "The id of the event the countdown runs to, usually the Baraat or the Nikkah."
+    },
+    "story": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "title": "Section title",
+          "description": "Leave out to use the template's own, such as Our story.",
+          "type": "string",
+          "minLength": 1
+        },
+        "urduTitle": {
+          "title": "Section title in Urdu",
+          "description": "Leave out to use the template's own.",
+          "type": "string",
+          "minLength": 1
+        },
+        "lede": {
+          "type": "string",
+          "minLength": 1,
+          "title": "Opening line",
+          "description": "Shown large: one or two sentences that set the scene."
+        },
+        "paragraphs": {
+          "default": [],
+          "title": "Paragraphs",
+          "description": "The rest of the story.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "milestones": {
+          "default": [],
+          "title": "Milestones",
+          "description": "Moments along the way, shown as a timeline.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "when": {
+                "type": "string",
+                "minLength": 1,
+                "title": "When",
+                "description": "A year or date, written as it should appear: 2019."
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Title",
+                "description": "For example: The rishta."
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Text",
+                "description": "A sentence about the moment."
+              }
+            },
+            "required": ["when", "title", "text"],
+            "title": "Milestone"
+          }
+        }
+      },
+      "required": ["lede"],
+      "title": "Story"
+    },
+    "events": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "title": "Event id",
+            "description": "A short name for the event, unique on the site, used by the countdown and the guest list. For example: mehndi."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "dholki",
+              "mayun",
+              "mehndi",
+              "nikkah",
+              "baraat",
+              "rukhsati",
+              "walima",
+              "reception",
+              "other"
+            ],
+            "title": "Kind of event",
+            "description": "Which function this is. Templates use it to give each event its traditional colours. Use other for anything not listed."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Event name",
+            "description": "As guests know it, for example: Mehndi, or Nikkah & Rukhsati."
+          },
+          "urduName": { "title": "Event name in Urdu", "type": "string", "minLength": 1 },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "title": "Starts",
+            "description": "Date and time with the UTC offset, so the time is never ambiguous: 2027-01-21T19:30:00+05:00 is 7:30 PM in Pakistan."
+          },
+          "endsAt": {
+            "title": "Ends",
+            "description": "Same format as the start, and after it. May be after midnight.",
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "hostedBy": {
+            "title": "Hosted by",
+            "description": "Written to follow the words Hosted by, for example: the Siddiqui family, or Mrs. Farah & Mr. Tariq Qureshi.",
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "title": "Description",
+            "description": "A sentence or two about what happens.",
+            "type": "string",
+            "minLength": 1
+          },
+          "venue": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Venue name",
+                "description": "For example: Haveli Gulnar, or The Siddiqui residence."
+              },
+              "address": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Street address",
+                "description": "Without the city, which has its own field."
+              },
+              "city": { "type": "string", "minLength": 1, "title": "City" },
+              "coordinates": {
+                "title": "Map pin",
+                "description": "Latitude and longitude, so Open in Google Maps points at the exact spot rather than searching for the address.",
+                "type": "object",
+                "properties": {
+                  "lat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90,
+                    "title": "Latitude"
+                  },
+                  "lng": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180,
+                    "title": "Longitude"
+                  }
+                },
+                "required": ["lat", "lng"]
+              },
+              "mapUrl": {
+                "title": "Map link",
+                "description": "A specific map link, such as a pin the venue shared. Used instead of the map pin when both are given.",
+                "type": "string",
+                "format": "uri"
+              },
+              "directions": {
+                "title": "Arrival notes",
+                "description": "Parking, gates and landmarks: anything that helps guests arrive.",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["name", "address", "city"],
+            "title": "Venue"
+          },
+          "dressCode": {
+            "type": "object",
+            "properties": {
+              "summary": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Dress code",
+                "description": "One line, for example: Haldi yellows, mehndi greens and marigold."
+              },
+              "details": {
+                "title": "More detail",
+                "description": "For example: Please bring a dupatta for the Nikkah.",
+                "type": "string",
+                "minLength": 1
+              },
+              "palette": {
+                "default": [],
+                "title": "Colour swatches",
+                "description": "Up to six colours, shown as swatches beside the dress code.",
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "title": "Colour name",
+                      "description": "A name guests will recognise, such as Haldi or Rani pink."
+                    },
+                    "hex": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "title": "Colour",
+                      "description": "A six-digit hex colour such as #E7B322."
+                    }
+                  },
+                  "required": ["name", "hex"],
+                  "title": "Colour swatch"
+                }
+              }
+            },
+            "required": ["summary"],
+            "title": "Dress code"
+          },
+          "notes": {
+            "default": [],
+            "title": "Notes",
+            "description": "Short practical lines, for example: Henna artists are on hand from 8 PM.",
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        },
+        "required": ["id", "kind", "name", "startsAt", "venue"],
+        "title": "Event"
+      },
+      "title": "Events",
+      "description": "Every function guests may be invited to. Any order: the site sorts them by time."
+    },
+    "rsvp": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "default": true,
+          "title": "Collect RSVPs",
+          "description": "Turn off to hide the RSVP section.",
+          "type": "boolean"
+        },
+        "deadline": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "title": "Reply by",
+          "description": "The last day to reply, as a date: 2027-01-07."
+        },
+        "maxGuestsPerInvite": {
+          "default": 4,
+          "title": "Usual guest limit",
+          "description": "How many people an invitation covers, the household included, unless the guest list sets a different number for that household.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "askDietaryRequirements": {
+          "default": true,
+          "title": "Ask about dietary needs",
+          "type": "boolean"
+        },
+        "contact": {
+          "title": "Contact for questions",
+          "description": "Offered to guests who can't find their invitation code.",
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "title": "Name" },
+            "relation": {
+              "title": "Relation",
+              "description": "For example: Zara's sister.",
+              "type": "string",
+              "minLength": 1
+            },
+            "whatsapp": {
+              "title": "WhatsApp number",
+              "description": "International format with no spaces, such as +923001234567.",
+              "type": "string",
+              "pattern": "^\\+\\d{8,15}$"
+            }
+          },
+          "required": ["name"]
+        },
+        "note": {
+          "title": "Note",
+          "description": "A line above the form, for example why replies matter.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["deadline"],
+      "title": "RSVP settings"
+    },
+    "gallery": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "title": "Section title",
+          "description": "Leave out to use the template's own, such as Photos.",
+          "type": "string",
+          "minLength": 1
+        },
+        "urduTitle": {
+          "title": "Section title in Urdu",
+          "description": "Leave out to use the template's own.",
+          "type": "string",
+          "minLength": 1
+        },
+        "photos": {
+          "default": [],
+          "title": "Photos",
+          "description": "In the order they should appear.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "src": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Image file",
+                "description": "Where the photo is stored. For now a path under /public, such as /samples/zara-and-rayan/hero.jpg."
+              },
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Description for screen readers",
+                "description": "What the photo shows, in one sentence, for guests who can't see it. For example: Strings of wedding lights over the Siddiqui family home at night."
+              },
+              "width": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "title": "Width in pixels",
+                "description": "The image's real width, so the page can reserve space and doesn't jump as the photo loads."
+              },
+              "height": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "title": "Height in pixels",
+                "description": "The image's real height."
+              },
+              "focalPoint": {
+                "title": "Focus point",
+                "description": "The part of the photo to keep in view when it is cropped, as percentages from the left and top. Use it to keep faces in frame.",
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "title": "From the left (%)"
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "title": "From the top (%)"
+                  }
+                },
+                "required": ["x", "y"]
+              },
+              "caption": {
+                "title": "Caption",
+                "description": "A short line shown with the photo in the gallery viewer.",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["src", "alt", "width", "height"],
+            "title": "Photo"
+          }
+        }
+      },
+      "title": "Photo gallery"
+    },
+    "closing": {
+      "title": "Closing",
+      "description": "Words at the foot of the site.",
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "title": "Closing message",
+          "description": "For example: Awaiting your arrival."
+        },
+        "urduMessage": {
+          "title": "Closing message in Urdu",
+          "description": "For example: آپ کی آمد کے منتظر.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["message"]
+    },
+    "design": {
+      "type": "object",
+      "properties": {
+        "templateId": {
+          "type": "string",
+          "enum": ["jharokha"],
+          "title": "Template",
+          "description": "The design the site uses."
+        },
+        "palette": {
+          "title": "Colour palette",
+          "description": "One of the template's palettes. Leave out for its default.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["templateId"],
+      "title": "Design"
+    }
+  },
+  "required": [
+    "id",
+    "slug",
+    "status",
+    "city",
+    "partners",
+    "invitation",
+    "hero",
+    "countdownEventId",
+    "events",
+    "rsvp",
+    "design"
+  ],
+  "title": "Wedding website",
+  "description": "Everything a couple tells ShaadiVerse about their wedding. Templates render a site from this alone."
+}

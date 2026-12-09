@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "siteSlug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Wedding website",
+      "description": "The web address (slug) of the site this guest list belongs to."
+    },
+    "invitations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$",
+            "title": "Invitation code",
+            "description": "Six characters from ABCDEFGHJKMNPQRSTUVWXYZ23456789, which leaves out look-alikes such as 0 and O, or 1, I and L. Unique within the wedding."
+          },
+          "household": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Addressed to",
+            "description": "How the household is greeted, for example: Malik family, or Mrs. Shahnaz Butt."
+          },
+          "side": {
+            "type": "string",
+            "enum": ["bride", "groom", "both"],
+            "title": "Side",
+            "description": "Whose guests they are, for the families' own planning. Never shown to guests."
+          },
+          "maxGuests": {
+            "title": "Guest limit",
+            "description": "How many people may come, the household included. Leave out to use the site's usual guest limit.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "eventIds": {
+            "minItems": 1,
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+            "title": "Invited to",
+            "description": "The ids of the events this household is invited to."
+          }
+        },
+        "required": ["code", "household", "side", "eventIds"],
+        "title": "Invitation"
+      },
+      "title": "Invitations",
+      "description": "One per household."
+    }
+  },
+  "required": ["siteSlug", "invitations"],
+  "title": "Guest list",
+  "description": "The private guest list behind a wedding site: one invitation per household. Never sent to the browser as a whole."
+}

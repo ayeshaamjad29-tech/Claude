@@ -1,9 +1,8 @@
-import { Suspense } from "react";
 import { eventsInOrder } from "@/content/derive";
 import type { WeddingSite } from "@/content/schema";
 import { formatCalendarDate, formatTime } from "@/lib/datetime";
 import { Jhalar } from "./Jhalar";
-import { RsvpForm, RsvpFormFromLink, type RsvpFormProps } from "./RsvpForm";
+import { RsvpForm, type RsvpFormProps } from "./RsvpForm";
 import { SectionHeading } from "./SectionHeading";
 
 export function Rsvp({ site, hangFrom }: { site: WeddingSite; hangFrom: string }) {
@@ -18,7 +17,7 @@ export function Rsvp({ site, hangFrom }: { site: WeddingSite; hangFrom: string }
   });
   const [first, second] = site.partners;
 
-  const props: Omit<RsvpFormProps, "initialCode"> = {
+  const props: RsvpFormProps = {
     siteSlug: site.slug,
     coupleNames: `${first.firstName} and ${second.firstName}`,
     askDietary: rsvp.askDietaryRequirements,
@@ -58,9 +57,7 @@ export function Rsvp({ site, hangFrom }: { site: WeddingSite; hangFrom: string }
 
         <div className="mt-10">
           {/* The ?invite= code is read in the browser, so the page itself stays static. */}
-          <Suspense fallback={<RsvpForm {...props} initialCode={null} />}>
-            <RsvpFormFromLink {...props} />
-          </Suspense>
+          <RsvpForm {...props} />
         </div>
       </div>
     </section>

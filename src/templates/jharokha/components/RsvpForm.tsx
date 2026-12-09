@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type FormEvent } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useSyncExternalStore, type FormEvent } from "react";
 import { useRsvp } from "@/rsvp/useRsvp";
 import { Urdu } from "./Urdu";
 
@@ -13,7 +12,6 @@ export interface RsvpFormProps {
   /** All events in order, with a label pre-formatted in the wedding's time zone. */
   events: { id: string; name: string; when: string }[];
   contact?: { name: string; relation?: string; whatsappUrl?: string };
-  initialCode: string | null;
 }
 
 const field =
@@ -26,10 +24,22 @@ const textButton =
 const list = new Intl.ListFormat("en-GB", { style: "long", type: "conjunction" });
 const guestsLabel = (n: number) => `${n} ${n === 1 ? "guest" : "guests"}`;
 
-/** Reads the household's code from a personalised link such as ?invite=K7M2QD. */
-export function RsvpFormFromLink(props: Omit<RsvpFormProps, "initialCode">) {
-  const code = useSearchParams().get("invite");
-  return <RsvpForm {...props} initialCode={code} />;
+const subscribeToNothing = () => () => {};
+
+/**
+ * The household's code from a personalised link such as ?invite=K7M2QD.
+ *
+ * Read from the address after hydration (null on the server and while
+ * hydrating) rather than with useSearchParams, which would make React replace
+ * the server-rendered form when JavaScript arrives and lose anything a guest
+ * on a slow connection had already typed.
+ */
+function useInviteCodeFromLink() {
+  return useSyncExternalStore(
+    subscribeToNothing,
+    () => new URLSearchParams(window.location.search).get("invite"),
+    () => null,
+  );
 }
 
 export function RsvpForm({
@@ -38,24 +48,38 @@ export function RsvpForm({
   askDietary,
   events,
   contact,
-  initialCode,
 }: RsvpFormProps) {
+  const initialCode = useInviteCodeFromLink();
   const rsvp = useRsvp({ siteSlug, initialCode });
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  // Move focus to the new step's heading, but only after the guest acted:
-  // a personalised link must not scroll the page down on arrival.
+  // When the guest moves to a new step, take them to its heading. Only after
+  // the guest acted (a personalised link must not scroll the page down on
+  // arrival), and only on a change of step (sending with questions unanswered
+  // must leave focus on the first of them).
+  const shownStage = useRef(rsvp.stage);
   useEffect(() => {
+    if (shownStage.current === rsvp.stage) return;
+    shownStage.current = rsvp.stage;
     if (rsvp.interacted && rsvp.stage !== "code") headingRef.current?.focus();
   }, [rsvp.stage, rsvp.interacted]);
 
   if (rsvp.stage === "code") {
-    const onSubmit = (e: FormEvent) => {
+    const onSubmit = (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
-      rsvp.find(rsvp.code);
+      // Read the field itself: it may hold text typed before the page hydrated.
+      const typed = e.currentTarget.elements.namedItem("invite");
+      rsvp.find(typed instanceof HTMLInputElement ? typed.value : rsvp.code);
     };
     return (
-      <form onSubmit={onSubmit} noValidate className="max-w-md">
+      <form
+        // Before JavaScript loads, submitting reloads the page as a personalised
+        // link (?invite=CODE#rsvp), which then opens the household's form.
+        action="#rsvp"
+        onSubmit={onSubmit}
+        noValidate
+        className="max-w-md"
+      >
         <label htmlFor="jh-invite-code" className="block text-lg font-medium">
           Invitation code
         </label>
@@ -64,7 +88,7 @@ export function RsvpForm({
         </p>
         <input
           id="jh-invite-code"
-          name="code"
+          name="invite"
           value={rsvp.code}
           onChange={(e) => rsvp.setCode(e.target.value)}
           autoComplete="off"
@@ -185,7 +209,7 @@ export function RsvpForm({
             <fieldset
               key={event.id}
               aria-describedby={isMissing ? errorId : undefined}
-              className={`rounded-2xl border bg-white/60 px-5 pt-4 pb-5 sm:px-6 ${isMissing ? "border-jh-accent" : "border-jh-ink/15"}`}
+              className={`rounded-2xl border bg-white/60 px-5 pt-4 pb-5 sm:px-6 ${isMissing ? "border-jh-error" : "border-jh-ink/15"}`}
             >
               <legend className="float-left w-full">
                 <span className="block font-jh-display text-2xl">{event.name}</span>
@@ -198,7 +222,10 @@ export function RsvpForm({
                 ].map((option) => (
                   <label
                     key={option.suffix}
-                    className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-jh-ink/25 px-5 transition-colors select-none hover:border-jh-ink/60 has-checked:border-jh-ink has-checked:bg-jh-ink has-checked:text-jh-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-jh-ink"
+                    // The choice is shown by a tick as well as by colour, and in
+                    // Windows high contrast mode (which removes backgrounds) by
+                    // the system highlight colour.
+                    className="group inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-jh-ink/25 px-5 transition-colors select-none hover:border-jh-ink/60 has-checked:border-jh-ink has-checked:bg-jh-ink has-checked:text-jh-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-jh-ink forced-colors:has-checked:border-[Highlight] forced-colors:has-checked:bg-[Highlight] forced-colors:has-checked:text-[HighlightText] forced-colors:has-checked:forced-color-adjust-none"
                   >
                     <input
                       id={`jh-attend-${event.id}-${option.suffix}`}
@@ -208,6 +235,20 @@ export function RsvpForm({
                       onChange={() => rsvp.setAttending(event.id, option.value)}
                       className="sr-only"
                     />
+                    <svg
+                      aria-hidden
+                      viewBox="0 0 16 16"
+                      className="-ml-1 hidden size-4 group-has-checked:block"
+                    >
+                      <path
+                        d="M3 8.5 6.5 12 13 4.5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
                     {option.label}
                   </label>
                 ))}

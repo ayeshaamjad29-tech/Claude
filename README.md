@@ -30,6 +30,7 @@ npm run dev
 | `npm run check`          | Type check, lint and formatting check                  |
 | `npm run format`         | Format all files with Prettier                         |
 | `npm run images:samples` | Regenerate the placeholder photos for the sample sites |
+| `npm run test:e2e`       | Build, then run the browser tests (see Quality checks) |
 
 ## How the website engine works
 
@@ -129,14 +130,40 @@ site uses procedurally rendered "photographs" made by `scripts/generate-sample-i
 Replace them with real, licensed photos by dropping files into `public/samples/<slug>/` and
 updating the sample's content file.
 
+## Quality checks
+
+`npm run test:e2e` builds and starts the site on port 3100 (or reuses a server already
+running there) and checks both sample weddings in Chromium, as a Pixel 7 phone and as a
+desktop browser. The first time on a new machine, install the
+browser with `npx playwright install chromium`.
+
+- **Accessibility:** automated WCAG 2.2 AA scans (axe) of every page state: the full
+  site, the RSVP form with errors, the RSVP confirmation and the photo viewer. Also
+  checks that every control is at least 24 × 24 px and that keyboard focus is always
+  visible.
+- **Mobile layout:** no sideways scrolling from 320 px phones to 1920 px screens, including
+  200% and 400% zoom; the couple's names never break mid-word; Urdu renders in Nastaliq.
+- **RSVP:** code entry and errors, unanswered events, guest limits, confirmation, personal
+  links, codes scoped to their own wedding, and slow connections (a code typed or sent
+  before the page's JavaScript has loaded still works).
+- **Gallery:** the viewer's keys, buttons, swipe, closing and focus return.
+
+Checked by hand in Batch 3 and worth repeating before launch: a screen reader pass
+(headings, landmarks, Urdu read with `lang="ur"`), Windows high contrast mode, landscape
+phones, WCAG text-spacing overrides, and loading on a throttled slow 4G phone (largest
+image shown in under 2 s, layout shift 0.01). Automated checks find only part of what
+matters; test with real guests' phones and assistive technology before launch.
+
 ## Known limitations
 
 - RSVP replies are validated but not saved (see above).
 - Invitation lookups are not rate-limited yet; add this before going live so codes
   cannot be guessed by brute force.
-- Unknown wedding addresses show the not-found page with `noindex`, but with HTTP status
-  200: with Cache Components the page shell streams before the lookup runs. A true 404
-  will come from request-time routing when custom domains are added.
+- The first request for a particular unknown wedding address streams with HTTP status 200
+  (Cache Components renders it on demand); it shows the not-found page with `noindex`, and
+  every later request for it returns 404. Request-time routing, which comes with custom
+  domains, can return 404 from the start.
+- The Urdu Nastaliq font is about 190 KB. Text appears in a fallback font while it loads.
 
 ## Milestone 1 progress
 
@@ -147,5 +174,5 @@ updating the sample's content file.
 - [x] RSVP with family invitation codes and personalised links
 - [x] Photo gallery with a full-screen viewer
 - [x] Second sample wedding to prove the engine
-- [ ] Mobile and accessibility QA
+- [x] Mobile and accessibility QA, with automated browser tests
 - [ ] Developer documentation pass

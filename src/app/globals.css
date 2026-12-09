@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+/* Template design tokens. Each template owns a theme file; add new ones here. */
+@import "../templates/jharokha/theme.css";
+
+/*
+ * ShaadiVerse platform tokens: the brand that wraps every customer website.
+ * Template colours are namespaced separately so they never leak into the brand.
+ */
+@theme inline {
+  --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  --font-brand: var(--font-rozha), Georgia, serif;
+}
+
+@theme {
+  --color-sv-indigo: #241b45;
+  --color-sv-indigo-raised: #322860;
+  --color-sv-gold: #e2b45a;
+  --color-sv-pearl: #f6f3fb;
+  --color-sv-ink: #1a1530;
+  --color-sv-muted: #5e5878;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-sv-pearl text-sv-ink font-sans antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

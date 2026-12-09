@@ -1,0 +1,178 @@
+/*
+ * Jharokha template tokens.
+ *
+ * Components use semantic names (night, paper, gold...) and each palette
+ * variant only reassigns the --jh-* values, so a couple can switch colours
+ * without any component changing.
+ */
+@theme inline {
+  --color-jh-night: var(--jh-night);
+  --color-jh-night-raised: var(--jh-night-raised);
+  --color-jh-on-night: var(--jh-on-night);
+  --color-jh-on-night-muted: var(--jh-on-night-muted);
+  --color-jh-paper: var(--jh-paper);
+  --color-jh-ink: var(--jh-ink);
+  --color-jh-ink-muted: var(--jh-ink-muted);
+  --color-jh-gold: var(--jh-gold);
+  --color-jh-gold-ink: var(--jh-gold-ink);
+  --color-jh-accent: var(--jh-accent);
+
+  --font-jh-display: var(--jh-font-display);
+  --font-jh-urdu: var(--jh-font-urdu);
+}
+
+/* Fonts come from next/font variables set on the template root. */
+.jharokha {
+  --jh-font-display: var(--font-bodoni), "Bodoni 72", Didot, "Times New Roman", serif;
+  --jh-font-urdu:
+    var(--font-gulzar), "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
+}
+
+/* Kattha: henna-stain maroon, gota gold and rose-water paper. The default. */
+.jharokha {
+  --jh-night: #33101a;
+  --jh-night-raised: #451824;
+  --jh-on-night: #f8ece6;
+  --jh-on-night-muted: #d8bdb5;
+  --jh-paper: #fbf4f1;
+  --jh-ink: #2e0f18;
+  --jh-ink-muted: #6b4a50;
+  --jh-gold: #d4b06a;
+  --jh-gold-ink: #8a6420;
+  --jh-accent: #9e1f33;
+}
+
+/* Jaali: the carved star lattice of Mughal stone screens, as a faint ground. */
+@utility jh-jaali {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23d4b06a' stroke-width='0.8'%3E%3Cpath d='M28 0 56 28 28 56 0 28Z'/%3E%3Cpath d='M8.2 8.2h39.6v39.6H8.2z'/%3E%3Ccircle cx='28' cy='28' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56px 56px;
+  background-position: center top;
+}
+
+/*
+ * Jhalar: the scalloped valance hung along the edge of a shamiana, with a gota
+ * bead under each scallop. Set --jhalar-fill and --jhalar-bead where used.
+ */
+@utility jh-jhalar {
+  height: 20px;
+  background:
+    radial-gradient(circle 2px at 50% 16.5px, var(--jhalar-bead) 1.5px, transparent 2px) 0
+      0 / 28px 20px repeat-x,
+    radial-gradient(circle 13px at 50% 0, var(--jhalar-fill) 12.5px, transparent 13px) 0
+      0 / 28px 20px repeat-x;
+}
+
+/* The single orchestrated moment: the arch is traced in gold, then the photo appears. */
+@keyframes jh-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes jh-reveal {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes jh-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * Hero composition. Phones: the arch, then "Zara & Rayan" on one line.
+ * Wide screens: the names flank the arch like a symmetrical Mughal façade,
+ * with the ampersand set as a medallion at the foot of the arch.
+ */
+@layer components {
+  .jh-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas:
+      "arch arch arch"
+      "one amp two"
+      "urdu urdu urdu"
+      "p1 p1 p1"
+      "p2 p2 p2";
+    column-gap: 0.4em;
+    align-items: baseline;
+  }
+
+  .jh-name {
+    margin-top: 2rem;
+    font-family: var(--jh-font-display);
+    font-size: clamp(2.75rem, 12.5vw, 4.5rem);
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .jh-amp {
+    margin-top: 2rem;
+    font-family: var(--jh-font-display);
+    font-size: clamp(2.25rem, 10vw, 3.5rem);
+    font-style: italic;
+    line-height: 1;
+    color: var(--jh-gold);
+  }
+
+  .jh-parents {
+    margin-top: 0.875rem;
+    text-align: center;
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+
+  @media (width >= 64rem) {
+    .jh-hero-grid {
+      grid-template-rows: 1fr 1fr auto auto;
+      grid-template-areas:
+        "one arch two"
+        "p1 arch p2"
+        ". amp ."
+        ". urdu .";
+      column-gap: clamp(2rem, 4vw, 4.5rem);
+      align-items: stretch;
+    }
+
+    .jh-name {
+      align-self: end;
+      margin-top: 0;
+      font-size: clamp(4rem, 6.6vw, 6.75rem);
+    }
+
+    .jh-amp {
+      display: grid;
+      place-items: center;
+      justify-self: center;
+      width: 4.75rem;
+      height: 4.75rem;
+      margin-top: -2.375rem;
+      padding-bottom: 0.12em;
+      border: 1px solid var(--jh-gold);
+      border-radius: 9999px;
+      background: var(--jh-night);
+      font-size: 2.75rem;
+    }
+
+    .jh-parents {
+      align-self: start;
+      margin-top: 1.25rem;
+      font-size: 0.9375rem;
+    }
+  }
+}

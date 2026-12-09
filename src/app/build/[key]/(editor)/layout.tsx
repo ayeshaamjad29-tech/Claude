@@ -29,7 +29,12 @@ async function Editor({
   const loaded = await getDraftByKey(key);
   if (!loaded) notFound();
   return (
-    <BuilderProvider editKey={key} initialDraft={loaded.draft} copy={builderCopy()}>
+    <BuilderProvider
+      editKey={key}
+      initialDraft={loaded.draft}
+      initialPreviewKey={loaded.previewKey}
+      copy={builderCopy()}
+    >
       <BuilderShell>{children}</BuilderShell>
     </BuilderProvider>
   );

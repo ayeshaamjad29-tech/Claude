@@ -121,9 +121,9 @@ export function draftToSite(
   if (siteEvents.length === 0 && placeholders) {
     const date = addDays(today, 120);
     siteEvents.push({
-      id: "your-first-event",
+      id: "wedding",
       kind: "other",
-      name: "Your first event",
+      name: "Wedding",
       urduName: undefined,
       startsAt: zonedDateTimeToIso(date, "19:00", timeZone),
       endsAt: undefined,

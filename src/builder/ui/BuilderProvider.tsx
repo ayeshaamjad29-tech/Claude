@@ -43,6 +43,9 @@ interface BuilderContextValue {
   showInPreview: (section: string) => void;
   /** The section the current step is about, for previews that load later. */
   currentSection: () => string;
+  /** The family preview link's key, or null while there is none. */
+  previewKey: string | null;
+  setPreviewKey: (key: string | null) => void;
 }
 
 const BuilderContext = createContext<BuilderContextValue | null>(null);
@@ -62,15 +65,18 @@ export type PreviewMessage =
 export function BuilderProvider({
   editKey,
   initialDraft,
+  initialPreviewKey,
   copy,
   children,
 }: {
   editKey: string;
   initialDraft: SiteDraft;
+  initialPreviewKey: string | null;
   copy: BuilderCopy;
   children: ReactNode;
 }) {
   const [draft, setDraft] = useState(initialDraft);
+  const [previewKey, setPreviewKey] = useState(initialPreviewKey);
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -179,6 +185,8 @@ export function BuilderProvider({
       registerPreview,
       showInPreview,
       currentSection,
+      previewKey,
+      setPreviewKey,
     }),
     [
       editKey,
@@ -191,6 +199,7 @@ export function BuilderProvider({
       registerPreview,
       showInPreview,
       currentSection,
+      previewKey,
     ],
   );
 

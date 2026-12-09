@@ -98,7 +98,7 @@ function StepNav() {
       >
         {steps.map((step, index) => {
           const isCurrent = step.id === current;
-          const done = counts[step.id] === 0;
+          const done = step.tracked && counts[step.id] === 0;
           return (
             <li key={step.id} className="shrink-0">
               <Link
@@ -126,11 +126,13 @@ function StepNav() {
                   )}
                 </span>
                 {step.nav}
-                <span className="sr-only">
-                  {done
-                    ? ", complete"
-                    : `, ${counts[step.id]} ${counts[step.id] === 1 ? "thing" : "things"} to add`}
-                </span>
+                {step.tracked ? (
+                  <span className="sr-only">
+                    {done
+                      ? ", complete"
+                      : `, ${counts[step.id]} ${counts[step.id] === 1 ? "thing" : "things"} to add`}
+                  </span>
+                ) : null}
               </Link>
             </li>
           );

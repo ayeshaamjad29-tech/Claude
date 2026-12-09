@@ -127,8 +127,11 @@ export type DraftPhoto = z.infer<typeof draftPhotoSchema>;
 
 export const draftSections = Object.keys(draftSectionSchemas) as DraftSection[];
 
-/** Sections the couple edits through autosave. Photos change only through uploads. */
-export type EditableSection = Exclude<DraftSection, "photos">;
+/**
+ * Sections the couple edits through autosave: all of them. A photo must be
+ * uploaded first (src/app/build/[key]/upload), and saving checks that it was.
+ */
+export type EditableSection = DraftSection;
 
 const emptyPartner = (): PartnerDraft => ({
   firstName: "",

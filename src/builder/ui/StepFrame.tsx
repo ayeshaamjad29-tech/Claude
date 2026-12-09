@@ -53,7 +53,7 @@ export function StepFrame({
 
       <div className="mt-10 space-y-8">{children}</div>
 
-      <StepIssues stepId={stepId} />
+      {step.tracked ? <StepIssues stepId={stepId} /> : null}
 
       <nav
         aria-label="Previous and next step"

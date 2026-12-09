@@ -58,4 +58,24 @@ export const migrations: readonly string[] = [
   ) STRICT;
   CREATE INDEX code_attempts_by_client ON code_attempts (client, attempted_at);
   `,
+
+  /*
+   * 2. Photos uploaded in the builder, and family preview links. A preview
+   * link's key is derived from the edit key and this version number (see
+   * src/builder/preview-links.ts), so it is never stored either: only its hash,
+   * in preview_key_hash. A new version makes a new link and retires the old.
+   */
+  `
+  ALTER TABLE sites ADD COLUMN preview_version INTEGER NOT NULL DEFAULT 0;
+
+  CREATE TABLE media (
+    id TEXT PRIMARY KEY,
+    site_id TEXT NOT NULL REFERENCES sites (id) ON DELETE CASCADE,
+    width INTEGER NOT NULL,
+    height INTEGER NOT NULL,
+    bytes INTEGER NOT NULL,
+    created_at TEXT NOT NULL
+  ) STRICT;
+  CREATE INDEX media_by_site ON media (site_id);
+  `,
 ];

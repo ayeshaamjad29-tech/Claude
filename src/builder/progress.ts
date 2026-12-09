@@ -6,7 +6,8 @@ import type { EventDraft, SiteDraft } from "./draft";
  * the couple types, and the server runs the same ones.
  */
 
-export type StepId = "couple" | "events" | "words" | "rsvp";
+export type StepId =
+  "couple" | "events" | "words" | "rsvp" | "design" | "photos" | "share";
 
 export interface Issue {
   step: StepId;
@@ -80,7 +81,7 @@ export const formatProblems = {
 
 export function draftIssues(draft: SiteDraft): Issue[] {
   const issues: Issue[] = [];
-  const { couple, events, words, rsvp } = draft;
+  const { couple, events, words, rsvp, photos } = draft;
 
   couple.partners.forEach((partner, index) => {
     const role = partnerRoles[index];
@@ -184,5 +185,28 @@ export function draftIssues(draft: SiteDraft): Issue[] {
     }
   }
 
+  if (!photos.hero) {
+    issues.push({ step: "photos", field: "photos-hero", message: "Add your main photo" });
+  } else if (!photos.hero.alt.trim()) {
+    issues.push({
+      step: "photos",
+      field: photoFieldId(photos.hero.id, "alt"),
+      message: "Describe your main photo for guests who can't see it",
+    });
+  }
+  photos.gallery.forEach((photo, index) => {
+    if (!photo.alt.trim()) {
+      issues.push({
+        step: "photos",
+        field: photoFieldId(photo.id, "alt"),
+        message: `Describe gallery photo ${index + 1}`,
+      });
+    }
+  });
+
   return issues;
 }
+
+/** The id of a field that edits one photo, such as its description. */
+export const photoFieldId = (photoId: string, field: "alt" | "caption") =>
+  `photo-${photoId}-${field}`;

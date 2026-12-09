@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { WeddingSite } from "@/content/schema";
-import type { TemplateId } from "./ids";
+import type { TemplateInfo } from "./catalogue";
 
 /**
  * Every template is a component that renders a whole site from content alone.
@@ -18,13 +18,7 @@ export interface TemplateProps {
   mode?: "live" | "preview";
 }
 
-export interface TemplateDefinition {
-  id: TemplateId;
-  /** Customer-facing name, shown when choosing an aesthetic. */
-  name: string;
-  /** One sentence describing the look, for the template picker and the AI builder. */
-  description: string;
-  /** Colour variants a couple can choose between. The first is the default. */
-  palettes: readonly { id: string; name: string }[];
+/** A template's description (see catalogue.ts) and the component that renders it. */
+export interface TemplateDefinition extends TemplateInfo {
   render: (props: TemplateProps) => ReactNode;
 }

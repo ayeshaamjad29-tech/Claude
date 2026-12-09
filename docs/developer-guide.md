@@ -32,25 +32,28 @@ without code changes.
 
 ## Where things live
 
-| Path                        | What it is                                                                                                             |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `src/content/schema.ts`     | The content contract (Zod). Also the source of every field's label and help text.                                      |
-| `src/content/repository.ts` | Reads published sites from the database, cached so wedding pages stay static.                                          |
-| `src/content/derive.ts`     | Read-only views every template needs: events in order, the couple's names, the date range, the countdown event.        |
-| `src/content/samples/`      | Fictional sample weddings.                                                                                             |
-| `src/rsvp/`                 | Guest lists and replies: schema, samples, server-only reads and writes, attempt limits, Server Actions, and `useRsvp`. |
-| `src/db/`                   | The local SQLite database: connection, migrations, and the seeding of sample weddings and guest lists.                 |
-| `src/builder/`              | The self-service builder: the draft contract, progress checks, draft-to-site conversion, presets and the step screens. |
-| `src/templates/ids.ts`      | Every template id and its palette ids. Content may only name these.                                                    |
-| `src/templates/registry.ts` | The template catalogue: name, description and palettes for the template picker, and the component that renders.        |
-| `src/templates/jharokha/`   | The first template. `theme.css` holds its tokens and palettes; `components/` its sections.                             |
-| `src/app/w/[slug]/page.tsx` | The engine route: load content, set metadata, render the template. Knows nothing about any design.                     |
-| `src/app/page.tsx`          | The ShaadiVerse home. During development it lists the samples and their invitation links.                              |
-| `src/app/build/`            | Builder routes: the start page, `[key]/(editor)/[step]` for each step, and `[key]/preview` for the live preview.       |
-| `src/lib/`                  | Platform helpers: time-zone-aware date formatting, map links, brand fonts.                                             |
-| `scripts/`                  | Placeholder image generator, content reference generator, and the RSVP replies summary.                                |
-| `tests/e2e/`                | Browser tests: accessibility, layout, RSVP, gallery and builder (Playwright with axe).                                 |
-| `docs/reference/`           | Generated: the content field reference and JSON Schemas. Never edit by hand.                                           |
+| Path                         | What it is                                                                                                                                    |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/content/schema.ts`      | The content contract (Zod). Also the source of every field's label and help text.                                                             |
+| `src/content/repository.ts`  | Reads published sites from the database, cached so wedding pages stay static.                                                                 |
+| `src/content/derive.ts`      | Read-only views every template needs: events in order, the couple's names, the date range, the countdown event.                               |
+| `src/content/samples/`       | Fictional sample weddings.                                                                                                                    |
+| `src/rsvp/`                  | Guest lists and replies: schema, samples, server-only reads and writes, attempt limits, Server Actions, and `useRsvp`.                        |
+| `src/db/`                    | The local SQLite database: connection, migrations, and the seeding of sample weddings and guest lists.                                        |
+| `src/builder/`               | The self-service builder: the draft contract, progress checks, draft-to-site conversion, photos, preview links, presets and the step screens. |
+| `src/templates/ids.ts`       | Every template id and its palette ids. Content may only name these.                                                                           |
+| `src/templates/catalogue.ts` | Each template's name, description and palettes with swatches: plain data for the design picker and the AI builder.                            |
+| `src/templates/registry.ts`  | The catalogue plus the component that renders each template.                                                                                  |
+| `src/templates/jharokha/`    | The first template. `theme.css` holds its tokens and palettes; `components/` its sections.                                                    |
+| `src/app/w/[slug]/page.tsx`  | The engine route: load content, set metadata, render the template. Knows nothing about any design.                                            |
+| `src/app/page.tsx`           | The ShaadiVerse home. During development it lists the samples and their invitation links.                                                     |
+| `src/app/build/`             | Builder routes: the start page, `[key]/(editor)/[step]` for each step, `[key]/preview` for the live preview, and `[key]/upload` for photos.   |
+| `src/app/p/[key]/`           | A family preview link: the draft as guests will see it, read-only, with a banner.                                                             |
+| `src/app/media/`             | Serves photos uploaded in the builder from `.data/uploads/`.                                                                                  |
+| `src/lib/`                   | Platform helpers: time-zone-aware date formatting, map links, brand fonts.                                                                    |
+| `scripts/`                   | Placeholder image generator, content reference generator, and the RSVP replies summary.                                                       |
+| `tests/e2e/`                 | Browser tests: accessibility, layout, RSVP, gallery and builder (Playwright with axe).                                                        |
+| `docs/reference/`            | Generated: the content field reference and JSON Schemas. Never edit by hand.                                                                  |
 
 ## Rules that keep the engine reusable
 
@@ -111,6 +114,19 @@ special to support it.
 - **Labels come from the schema.** Field labels and help text are read from the content
   schema's `.meta` on the server (`copy.ts`), so the builder, the field reference and a
   future AI builder describe each field the same way.
+- **Photos are uploaded first, then added.** `POST /build/<key>/upload` processes a photo
+  (`media.ts`: upright, at most 2400 px, JPEG in sRGB, all metadata removed), stores it
+  in `.data/uploads/<site>/<photo>.jpg` with a row in `media`, and returns it. The
+  browser then adds it to the draft's `photos` section, which autosaves like any other.
+  Saving checks every photo against `media` for that site and takes its address and
+  size from there, so a draft can never point at another couple's photo. The browser
+  shrinks photos before sending them, to spare mobile data. Photos are served by
+  `src/app/media` with immutable caching (an address never changes) and `noindex`.
+- **Family preview links** open `/p/<key>`: the draft, read-only, with a banner. The key
+  is an HMAC of the edit key and a version number (`preview-links.ts`), so the builder
+  can always show the current link while the database stores only its hash. Making a
+  new link raises the version, which retires the old one; turning it off clears the
+  hash.
 - **The preview is the real template**, rendered at 390 px in an iframe with
   `mode="preview"`: the RSVP section shows an explanation instead of a working form.
   Sections carry `data-section` attributes so the preview scrolls to the part of the
@@ -147,8 +163,9 @@ Each household's personal link is `/w/<slug>?invite=<CODE>`.
 ### Add a colour palette to Jharokha
 
 1. Add its id to `templatePaletteIds.jharokha` in `src/templates/ids.ts`.
-2. Give it a customer-facing name in `jharokhaPaletteNames` in
-   `src/templates/registry.ts`. TypeScript fails until every id has a name.
+2. Describe it in `jharokhaPalettes` in `src/templates/catalogue.ts`: a customer-facing
+   name, one line on its mood, and its main colours for the builder's swatches.
+   TypeScript fails until every id is described. The design step lists it at once.
 3. In `src/templates/jharokha/theme.css`, add a
    `.jharokha[data-palette="<id>"] { … }` block that reassigns the `--jh-*` variables.
 4. Check contrast for the same pairs as the existing palettes (text on night, muted text
@@ -172,8 +189,11 @@ Each household's personal link is `/w/<slug>?invite=<CODE>`.
    handles code lookup, answers, validation and sending; the template supplies only the
    markup. Read `initialCode` from the address after hydration, as Jharokha's `RsvpForm`
    does.
-5. Register it in `src/templates/registry.ts` with a name and a one-sentence description:
-   these appear in the template picker and are given to the AI builder.
+5. Describe it in `src/templates/catalogue.ts` (name, one-sentence description, palettes
+   with swatches) and register its component in `src/templates/registry.ts`. The
+   description appears in the builder's design step and is given to the AI builder.
+   Mark its sections with `data-section` so the builder's preview can scroll to them,
+   and honour `mode="preview"` for anything that needs a published site.
 6. Point a sample at it and extend `tests/e2e/layout.spec.ts`, whose name checks use
    Jharokha's `.jh-name` class.
 

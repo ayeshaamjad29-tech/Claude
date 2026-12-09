@@ -61,17 +61,22 @@ src/
 │   ├── progress.ts           What a draft still needs, step by step (browser and server)
 │   ├── to-site.ts            Draft → website content, with stand-ins for the preview
 │   ├── drafts.ts             Drafts in the database, found by their secret key
-│   ├── actions.ts            Server Actions: start a website, save a section
+│   ├── media.ts              Uploaded photos: made upright and smaller, metadata removed
+│   ├── preview-links.ts      Family preview links, derived from the edit key
+│   ├── actions.ts            Server Actions: start a website, save a section, preview links
 │   ├── presets.ts            Event kinds, dress-code colours, suggested wording
 │   └── ui/                   Steps, fields, autosave, and the live preview
 ├── templates/                Designs: how content is presented
 │   ├── ids.ts                Every template id content may refer to
-│   ├── registry.ts           Template catalogue: name, description, palettes
+│   ├── catalogue.ts          Each template's name, description and palettes (browser-safe)
+│   ├── registry.ts           The catalogue plus the component that renders each template
 │   └── jharokha/             The first template (see below)
 ├── app/
 │   ├── page.tsx              ShaadiVerse home (lists sample sites for now)
 │   ├── w/[slug]/page.tsx     The engine: load content by slug, render its template
-│   └── build/                The builder: start page, /build/[key]/[step], preview
+│   ├── build/                The builder: start page, /build/[key]/[step], preview, upload
+│   ├── p/[key]/              A family preview link: the draft, read-only
+│   └── media/                Photos uploaded in the builder
 ├── db/                       Local SQLite database: connection, migrations, samples
 ├── components/brand/         ShaadiVerse brand mark and "Made with ShaadiVerse"
 └── lib/                      Platform utilities (fonts, time-zone-aware dates)
@@ -102,7 +107,7 @@ yet: the website is opened by a secret link (`/build/<key>/couple`), and the sta
 lists the websites begun on this device. Anyone with the link can edit, so treat it like
 a password; only a hash of it is stored.
 
-Four steps so far, each saved automatically a moment after you stop typing:
+Seven steps, each saved automatically a moment after you stop typing:
 
 1. **The couple:** names in English and Urdu, family lines, city and time zone.
 2. **Your events:** one-tap Dholki, Mayun, Mehndi, Nikkah, Baraat, Rukhsati, Walima and
@@ -111,6 +116,14 @@ Four steps so far, each saved automatically a moment after you stop typing:
 3. **Words and story:** the Bismillah, invitation line, your story and the closing line,
    with suggestions.
 4. **RSVP:** reply-by date, usual guest limit, dietary question and a WhatsApp contact.
+5. **Design:** the template and its colours (Kattha maroon or Firozi turquoise).
+6. **Photos:** the main photo, with a focus point to keep faces in the arch, and a
+   gallery of up to 30, each with a description for screen readers and a caption.
+   Photos are shrunk in the browser before upload, then made upright, scaled to at most
+   2400 px and saved without metadata (no GPS location or camera details).
+7. **Share and publish:** what is still missing, a private **family preview link**
+   (copy, send on WhatsApp, replace or turn off), and the builder link to keep safe.
+   Publishing comes with paid packages and is not built yet.
 
 The live preview is the real template at phone size, beside the form on large screens
 and behind the **Preview** button on phones. Anything not filled in yet appears as a
@@ -120,7 +133,8 @@ site can be published, with a link to each field.
 ## Local data
 
 Everything is stored in one SQLite file, `.data/shaadiverse.sqlite`, created on first run
-(the folder is ignored by git): published sites, builder drafts, guest lists and replies. The sample weddings and guest lists are copied in from
+(the folder is ignored by git): published sites, builder drafts, guest lists and replies.
+Photos uploaded in the builder are kept beside it in `.data/uploads/`. The sample weddings and guest lists are copied in from
 `src/content/samples` and `src/rsvp/samples` each time the app starts. To start afresh,
 stop the server and delete the `.data` folder. Set `SHAADIVERSE_DATA_DIR` to keep the data
 somewhere else; the browser tests use `.data/e2e`, so they never touch your own replies.
@@ -190,7 +204,10 @@ browser with `npx playwright install chromium`.
   the live preview following the form on phones and desktops, the "still to add" list
   and its links, events (quick add, traditional colours, kind changes, removal),
   WhatsApp numbers, unknown builder links, accessibility scans of every step, and
-  names from "Ali" to "Muhammad-Abdullah" fitting at every width.
+  names from "Ali" to "Muhammad-Abdullah" fitting at every width. Design colours in the
+  preview; photo uploads (several at once, refused files explained, describe, reorder,
+  swap the main photo, remove); uploads made upright and smaller with GPS and camera
+  details removed; and family preview links opening, being replaced and turned off.
 
 Checked by hand in Batch 3 and worth repeating before launch: a screen reader pass
 (headings, landmarks, Urdu read with `lang="ur"`), Windows high contrast mode, landscape
@@ -200,8 +217,15 @@ matters; test with real guests' phones and assistive technology before launch.
 
 ## Known limitations
 
-- Data lives in a local SQLite file. Hosting will need a hosted database, and the limit
-  on wrong codes relies on the host's proxy reporting each visitor's address.
+- Data lives in a local SQLite file and photos in a local folder. Hosting will need a
+  hosted database and file storage, and the limit on wrong codes relies on the host's
+  proxy reporting each visitor's address.
+- Builder links are the only way back to a website until accounts arrive with
+  publishing. Anyone with a builder link can edit; anyone with a photo's address can see
+  it (addresses are random and not indexed).
+- Photos removed from a draft stay in `.data/uploads/` until a clean-up job is added.
+- HEIC photos from iPhones upload only where the browser converts them to JPEG, as
+  Safari does; elsewhere, save them as JPEG first.
 - The first request for a particular unknown wedding address streams with HTTP status 200
   (Cache Components renders it on demand); it shows the not-found page with `noindex`, and
   every later request for it returns 404. Request-time routing, which comes with custom
@@ -224,4 +248,4 @@ matters; test with real guests' phones and assistive technology before launch.
 
 - [x] Local database for sites, guest lists and replies; limit on wrong codes
 - [x] Builder, wedding details: couple, events, words, RSVP, with autosave and live preview
-- [ ] Builder, design and photos: template and palette, photo uploads, private preview link
+- [x] Builder, design and photos: template and palette, photo uploads, family preview link

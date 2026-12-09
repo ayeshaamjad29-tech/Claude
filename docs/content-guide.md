@@ -81,8 +81,11 @@ Swatches are the only colours content sets; everything else comes from the templ
 | Main    | Portrait, at least 1600 × 2000 px                            | Shown inside the arch. Set a `focalPoint` (percent from left and top) to keep faces in frame. |
 | Gallery | Any shape, at least 1200 px on the long side; 4 to 12 photos | A mix of portrait and landscape makes a livelier collage. Order is as listed.                 |
 
-- Give the real `width` and `height`, so the page reserves space and doesn't jump while
-  loading.
+- In the builder's Photos step, `src`, `width` and `height` are filled in by the upload,
+  and the focus point is set by tapping the photo. In sample files, give the real `width`
+  and `height`, so the page reserves space and doesn't jump while loading.
+- Some families prefer not to show the couple before the wedding. Henna hands, the
+  venue, a garland or the invitation card make a lovely main photo instead.
 - **`alt` is not a caption.** It tells a guest who can't see the photo what is in it ("A
   henna mandala drawn on the palm of a hand"). The `caption` is the line everyone sees
   ("Trying out the mehndi design").
